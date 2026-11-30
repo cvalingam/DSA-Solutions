@@ -945,6 +945,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   2064: ['array', 'binary-search'],
   2070: ['array', 'binary-search', 'sorting'],
   2071: ['array', 'binary-search', 'greedy', 'sorting', 'heap'],
+  2076: ['union-find', 'graph'],
   2081: ['math'],
   2089: ['array', 'binary-search', 'sorting'],
   2090: ['array', 'sliding-window'],

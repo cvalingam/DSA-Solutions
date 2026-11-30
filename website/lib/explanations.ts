@@ -12667,6 +12667,34 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  2076: {
+    intuition:
+      'Friendship is transitive, so each accepted request merges two groups. Restrictions forbid certain people from ever sharing a group, even indirectly. Process requests in order with a disjoint set union structure. For a request between two people, look up their current roots. If those roots already match, accept the request for free. Otherwise scan every restriction: if a restricted pair currently sits exactly across those two roots, the merge is illegal and the request fails; if no restriction is violated, union the roots and accept.',
+    algorithm: [
+      'Create a union find over n people.',
+      'For each request (u, v), compute roots pu and pv.',
+      'If pu equals pv, mark the request true and continue.',
+      'Otherwise, for every restriction (x, y), compute roots px and py. Reject when the restricted roots match {pu, pv} in either order.',
+      'If no restriction blocks the merge, mark true and union the roots; otherwise mark false.',
+    ],
+    example: {
+      input: 'n = 3, restrictions = [[0, 1]], requests = [[0, 2], [2, 1]]',
+      steps: [
+        'The first request merges 0 and 2 with no restriction hit, so it succeeds.',
+        'The second request would merge that group with 1, placing 0 and 1 together.',
+        'Restriction [0, 1] now sits across the two roots, so the request is rejected.',
+      ],
+      output: '[true, false]',
+    },
+    pitfalls: [
+      'Already connected people should still return true. Their request changes nothing and cannot create a new violation.',
+      'Check restrictions at the component level after Find, not only as raw person ids.',
+      'Reject before union. Merging first permanently pollutes later checks.',
+      'With n, requests, and restrictions all near 1000, scanning restrictions per request is acceptable.',
+    ],
+  },
+
 }
 
 export default explanations

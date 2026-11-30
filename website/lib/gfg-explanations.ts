@@ -11494,6 +11494,34 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+
+  'minimum-edges-between-two-vertices': {
+    intuition:
+      'In an unweighted graph the fewest edges between two vertices is exactly the breadth first search distance. Expand from u level by level. The first time v appears, the current level number is the answer. If the searchable component ends without seeing v, no path exists and the result is minus one.',
+    algorithm: [
+      'Return 0 immediately when u equals v.',
+      'Start a queue with u, mark u visited, and set edges to 0.',
+      'While the queue is not empty, process one full level and increase edges by one.',
+      'For every neighbor of the current level, return edges as soon as v is found; otherwise enqueue unseen neighbors and mark them visited.',
+      'Return -1 if the queue empties without finding v.',
+    ],
+    example: {
+      input: 'edges 0-1, 1-2, 2-3 with query u = 0, v = 3',
+      steps: [
+        'Level 1 reaches 1.',
+        'Level 2 reaches 2.',
+        'Level 3 reaches 3, so the minimum edge count is 3.',
+      ],
+      output: '3',
+    },
+    pitfalls: [
+      'Use BFS, not DFS. Depth first search can discover a longer route before a shorter one.',
+      'Mark visited when enqueueing. Delayed marking can push the same vertex many times.',
+      'Handle u equals v before searching. The empty path has length 0.',
+      'If the graph is disconnected and v is unreachable, return -1 rather than a partial distance.',
+    ],
+  },
+
 }
 
 export default gfgExplanations
