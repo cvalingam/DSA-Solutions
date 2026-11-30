@@ -11522,6 +11522,34 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+
+  'count-paths-between-two-vertices': {
+    intuition:
+      'Because the graph is a directed acyclic graph, the number of ways to reach the destination from any vertex is a fixed subproblem. Recursively ask every outgoing neighbor how many paths it contributes to v, then store that sum so the same vertex is never expanded twice. Reaching v itself counts as one completed path. Taking the running total modulo one billion seven keeps large path counts inside the required range. Without memoization the same DAG suffixes would be recounted exponentially many times, so caching is what makes the solution linear in the number of vertices and edges.',
+    algorithm: [
+      'Allocate a dp array of size V filled with -1 to mark uncomputed vertices.',
+      'DFS from the current vertex: if it equals v, return 1.',
+      'If dp[curr] is already set, return that cached value.',
+      'Otherwise sum dfs(neighbor) for every outgoing edge, reduce modulo 1e9+7, store the result in dp[curr], and return it.',
+      'The answer is dfs(u).',
+    ],
+    example: {
+      input: 'adj = [[1,2,4],[3,4],[4],[2],[]], u = 0, v = 4',
+      steps: [
+        'From 0 the search branches to 1, 2, and 4.',
+        'Direct edge 0 to 4 contributes one path. Paths through 1 and through 2 contribute three more after memoized reuse of node 4.',
+        'The total is 4.',
+      ],
+      output: '4',
+    },
+    pitfalls: [
+      'This memoization assumes a DAG. Cycles can create infinitely many walks, which is why the problem forbids them.',
+      'Return answers modulo 1e9+7. Raw path counts can exceed a 32 bit int.',
+      'Initialize memo to -1, not 0. Zero is a valid answer when a vertex cannot reach v.',
+      'u equals v is one empty path and should return 1, which the base case already handles.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

@@ -12695,6 +12695,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  1357: {
+    intuition:
+      'The cashier only needs two things: a fast price lookup for each product id, and a customer counter that applies a bill wide percentage discount every nth checkout. Product ids are tiny (at most 200), so an array indexed by id beats a hash map for constant time reads. Each getBill call walks the purchased items once, multiplies unit price by quantity, and accumulates the subtotal. After incrementing the customer counter, if the count is divisible by n the precomputed factor (100 minus discount) over 100 scales the subtotal; otherwise the raw total is returned. That keeps every bill linear in the cart size and avoids recomputing the discount fraction on every call.',
+    algorithm: [
+      'Allocate a price array of size 201 and fill price[products[i]] = prices[i] during construction.',
+      'Store n and the discount factor (100 - discount) / 100.0, and initialize the customer count to 0.',
+      'On getBill, sum price[product[i]] * amount[i] over the cart.',
+      'Increment the customer count. If count modulo n is 0, return total times the factor; otherwise return total.',
+    ],
+    example: {
+      input: 'n = 3, discount = 50, products = [1,2,3,4,5,6,7], prices = [100,200,300,400,300,200,100]; bills [1,2]/[1,2], [3,7]/[10,10], [1..7]/[1..1]',
+      steps: [
+        'First bill: 1*100 + 2*200 = 500 with no discount.',
+        'Second bill: 10*300 + 10*100 = 4000 with no discount.',
+        'Third bill: raw sum 1600, customer count hits a multiple of 3, so pay 800 after the 50 percent discount.',
+      ],
+      output: '500.0, 4000.0, 800.0',
+    },
+    pitfalls: [
+      'Product ids start at 1 and top out at 200. Size the price array accordingly and leave index 0 unused.',
+      'Apply the discount to the whole bill, not per line item.',
+      'Precompute the discount factor once. Dividing inside every getBill is wasteful and easy to get wrong with integer division.',
+      'Increment the customer counter for every getBill call, including bills that do not receive a discount.',
+    ],
+  },
+
 }
 
 export default explanations

@@ -758,6 +758,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   1346: ['array', 'hash-table', 'two-pointers', 'binary-search'],
   1352: ['array', 'math', 'design', 'queue'],
   1353: ['array', 'greedy', 'sorting', 'heap'],
+  1357: ['array', 'hash-table', 'design'],
   1358: ['hash-table', 'string', 'sliding-window'],
   1367: ['linked-list', 'tree', 'depth-first-search', 'binary-tree'],
   1368: ['array', 'breadth-first-search', 'graph', 'heap', 'matrix'],
