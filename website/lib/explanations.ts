@@ -12722,6 +12722,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  1201: {
+    intuition:
+      'n can be up to one billion, so you cannot generate ugly numbers one by one. Binary search the answer on the guaranteed range up to two billion. For a candidate mid, count how many positives up to mid are divisible by a, b, or c using inclusion exclusion: add the three single floors, subtract the three pairwise LCM floors, and add back the triple LCM floor. The smallest mid whose count is at least n is the nth ugly number. Safe LCM via divide by gcd before multiply, and 64 bit arithmetic for the count, keep large products and sums from overflowing.',
+    algorithm: [
+      'Precompute LCM(a,b), LCM(a,c), LCM(b,c), and LCM of the first pairwise LCM with c.',
+      'Binary search lo = 1, hi = 2e9 while lo is less than hi.',
+      'For mid, compute count = mid/a + mid/b + mid/c - mid/ab - mid/ac - mid/bc + mid/abc using long.',
+      'If count is at least n, move hi to mid; otherwise move lo to mid + 1.',
+      'Return lo when the search converges.',
+    ],
+    example: {
+      input: 'n = 3, a = 2, b = 3, c = 5',
+      steps: [
+        'Ugly numbers begin 2, 3, 4, 5, 6, ...',
+        'For mid = 4 the inclusion exclusion count is 3, which meets n, so the search settles on 4.',
+      ],
+      output: '4',
+    },
+    pitfalls: [
+      'Cast mid to long before summing floors. With a = b = c = 1 a large mid overflows 32 bit int addition and the search can stick at 2e9.',
+      'Compute LCM as x / gcd(x, y) * y, not x * y / gcd. The product can overflow even when the LCM itself fits in 64 bits.',
+      'Remember the triple LCM term. Leaving it out undercounts numbers divisible by all three.',
+      'The answer is the smallest x with count(x) >= n, so shrink hi on equality rather than searching for an exact match only.',
+    ],
+  },
+
 }
 
 export default explanations

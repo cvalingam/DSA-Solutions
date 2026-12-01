@@ -606,6 +606,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   1161: ['tree', 'depth-first-search', 'breadth-first-search', 'binary-tree'],
   1190: ['string', 'stack'],
   1200: ['array', 'sorting'],
+  1201: ['math', 'binary-search', 'number-theory'],
   1233: ['array', 'string', 'depth-first-search', 'trie'],
   1248: ['array', 'hash-table', 'math', 'sliding-window', 'prefix-sum'],
   1254: ['array', 'depth-first-search', 'breadth-first-search', 'union-find', 'matrix'],

@@ -1,53 +1,52 @@
-﻿// Approach: DFS/BFS with parent tracking. A cycle exists if a visited non-parent neighbor is found.
-// Time: O(V+E) Space: O(V)
-import java.util.*;
+// Approach: Walk the adjacency list with Union-Find, processing each undirected
+// edge once (neighbor > u). If both ends already share a root, the edge closes
+// a cycle; otherwise union. A self-loop is an immediate cycle.
+// Complexity: O(V + E) time, O(V) extra space.
+import java.util.ArrayList;
 
 class Solution {
-    public boolean isCycle(int V, int[][] edges) {
-        // Code here
-        List<List<Integer>> adj = new ArrayList<>();
-
-        for (int i = 0; i < V; i++)
-            adj.add(new ArrayList<>());
-
-        for (int[] edge : edges) {
-            int u = edge[0];
-            int v = edge[1];
-            adj.get(u).add(v);
-            adj.get(v).add(u);
+    public boolean isCycle(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        int[] parent = new int[V];
+        int[] rank = new int[V];
+        for (int i = 0; i < V; i++) {
+            parent[i] = i;
         }
 
-        boolean[] vis = new boolean[V];
-
-        for (int i = 0; i < V; i++) {
-            if (!vis[i]) {
-                if (bfsCheck(i, adj, vis))
+        for (int u = 0; u < V; u++) {
+            for (int v : adj.get(u)) {
+                if (v == u) {
                     return true;
+                }
+                if (v < u) {
+                    continue;
+                }
+
+                int pu = find(parent, u);
+                int pv = find(parent, v);
+                if (pu == pv) {
+                    return true;
+                }
+
+                if (rank[pu] < rank[pv]) {
+                    parent[pu] = pv;
+                } else if (rank[pu] > rank[pv]) {
+                    parent[pv] = pu;
+                } else {
+                    parent[pv] = pu;
+                    rank[pu]++;
+                }
             }
         }
 
         return false;
     }
 
-    private boolean bfsCheck(int src, List<List<Integer>> adj, boolean[] vis) {
-        Queue<int[]> q = new LinkedList<>();
-        q.offer(new int[] { src, -1 });
-        vis[src] = true;
-
-        while (!q.isEmpty()) {
-            int[] node = q.poll();
-            int curr = node[0];
-            int parent = node[1];
-
-            for (int neighbor : adj.get(curr)) {
-                if (!vis[neighbor]) {
-                    vis[neighbor] = true;
-                    q.offer(new int[] { neighbor, curr });
-                } else if (neighbor != parent)
-                    return true;
-            }
+    private int find(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
         }
-
-        return false;
+        return x;
     }
 }

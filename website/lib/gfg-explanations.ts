@@ -1147,18 +1147,29 @@ const gfgExplanations: Record<string, RichExplanation> = {
   // ─── Undirected Graph Cycle ───────────────────────────────────────────────────
   'undirected-graph-cycle': {
     intuition:
-      'BFS or DFS with parent tracking. In an undirected graph, a cycle exists if a visited neighbor is not the direct parent. Track the parent to avoid treating the back-edge to parent as a cycle.',
+      'An undirected cycle is exactly an edge whose endpoints already lie in the same connected component. Union Find tracks those components while you scan the adjacency list. Each undirected edge appears twice in the list, so only process pairs where the neighbor index is greater than the current vertex. If find(u) already equals find(v), that edge closes a cycle and you can return true immediately. Otherwise union the two roots with rank. A self loop is a one vertex cycle and is rejected up front. The whole scan is linear in the size of the graph thanks to path compression and union by rank.',
     algorithm: [
-      'DFS(node, parent): for each neighbor v: if !visited: DFS(v, node). Else if v != parent: cycle detected.',
+      'Initialize parent[i] = i and rank[i] = 0 for every vertex.',
+      'For each vertex u and each neighbor v in adj[u]: if v equals u return true; if v is less than u skip the duplicate direction.',
+      'Compute roots pu and pv. If they match, return true.',
+      'Otherwise link the lower rank root under the higher one, bumping rank on a tie.',
+      'Return false after every edge has been processed without a conflict.',
     ],
     example: {
-      input: 'Graph: 0-1, 1-2, 2-0 (triangle)',
+      input: 'adj for triangle 0-1, 1-2, 2-0',
       steps: [
-        'DFS(0,−1)→DFS(1,0)→DFS(2,1): neighbor 0 is visited and ≠ parent(1) → cycle!',
+        'Edge 0-1 unions components {0} and {1}.',
+        'Edge 0-2 unions {0,1} with {2}.',
+        'Edge 1-2 finds both endpoints already under the same root, so a cycle is reported.',
       ],
       output: 'true',
     },
-    pitfalls: ['Pass parent as -1 for the root node. For multigraphs (parallel edges), use parent-edge ID instead of parent node.'],
+    pitfalls: [
+      'Skip v less than u so each undirected edge is unioned once. Processing both directions falsely reports a cycle on every tree edge.',
+      'Treat v equals u as a cycle. Self loops are easy to miss if you only compare roots.',
+      'Use iterative find with path compression. Deep parent chains without compression are slow on large sparse graphs.',
+      'Disconnected graphs are fine. Components that never merge do not create cycles by themselves.',
+    ],
   },
 
   // ─── Word Break ───────────────────────────────────────────────────────────────
