@@ -11561,6 +11561,34 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+
+  'bipartite-graph': {
+    intuition:
+      'A graph is bipartite exactly when it is 2 colorable, which fails if and only if some odd length cycle exists. Run BFS from every still uncolored vertex so disconnected pieces are covered. Color the start with 0, then give each neighbor the flipped bit. If a neighbor is already colored and matches the current vertex, the edge sits inside one part and the coloring is impossible. ArrayDeque keeps the BFS queue cheap, and XOR with one flips the color without a modulo.',
+    algorithm: [
+      'Allocate a color array filled with -1 meaning uncolored.',
+      'For each vertex that is still -1, set color 0 and enqueue it.',
+      'While the queue is not empty, pop a vertex and scan its adjacency list.',
+      'Uncolored neighbors get prev XOR 1 and are enqueued. A neighbor with the same color returns false.',
+      'Return true after every component finishes without a conflict.',
+    ],
+    example: {
+      input: 'square 0-1-2-3-0 plus an isolated vertex 4',
+      steps: [
+        'BFS from 0 colors 0 and 2 with 0, and 1 and 3 with 1, with no conflict.',
+        'Vertex 4 starts a new component, gets color 0, and has no edges.',
+        'All components succeed, so the graph is bipartite.',
+      ],
+      output: 'true',
+    },
+    pitfalls: [
+      'Always restart from every uncolored vertex. Coloring only from 0 misses odd cycles in other components.',
+      'Self loops force the same vertex to be both colors and must return false.',
+      'Use a real queue such as ArrayDeque. LinkedList works but allocates more per operation.',
+      'DFS 2 coloring is equally correct. The important invariant is opposite colors on every edge.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

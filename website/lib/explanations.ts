@@ -12749,6 +12749,34 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  1202: {
+    intuition:
+      'Allowed swaps are transitive: if you can swap i with j and j with k, the three indices share one free permutation group. Union Find merges every pair into those components. Inside a component any rearrangement of its letters is reachable, so the lexicographically smallest string puts the sorted multiset of letters onto the sorted list of indices. Characters are lowercase English letters only, therefore a 26 bucket counting sort rebuilds each component in linear time instead of pushing characters through a heap.',
+    algorithm: [
+      'Union every index pair with path compression and union by rank.',
+      'Group indices by Find(root), appending in increasing index order.',
+      'For each group, count letter frequencies among those positions.',
+      'Walk the indices again and write the next smallest available letter from the counts.',
+      'Return the filled character array as a string.',
+    ],
+    example: {
+      input: 's = "dcab", pairs = [[0,3],[1,2]]',
+      steps: [
+        'Components are {0,3} with letters d,b and {1,2} with letters c,a.',
+        'Sorted letters b,d go to indices 0,3 and a,c go to indices 1,2.',
+        'The result string is bacd.',
+      ],
+      output: 'bacd',
+    },
+    pitfalls: [
+      'Indices within a component must stay in ascending order when you write letters back. Counting sort alone is not enough if you shuffle positions.',
+      'Do not sort globally. Letters can only move inside their own component.',
+      'Reuse one frequency array of size 26 and clear it per component to avoid extra allocations.',
+      'Isolated indices form singleton components and keep their original character.',
+    ],
+  },
+
 }
 
 export default explanations

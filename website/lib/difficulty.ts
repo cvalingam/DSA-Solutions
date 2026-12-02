@@ -79,7 +79,7 @@ const difficultyMap: Record<number, 'Easy' | 'Medium' | 'Hard'> = {
   1108:'Easy',1109:'Medium',1110:'Medium',1111:'Medium',1120:'Medium',1123:'Medium',1128:'Easy',1129:'Medium',1130:'Medium',1137:'Easy',1140:'Medium',
   1143:'Medium',1144:'Medium',1145:'Medium',1146:'Medium',1155:'Medium',1160:'Easy',1161:'Medium',1162:'Medium',1171:'Medium',
   1177:'Medium',1178:'Hard',1184:'Easy',1185:'Easy',1186:'Medium',1189:'Easy',1190:'Medium',1191:'Hard',1192:'Hard',1200:'Easy',
-  1201:'Medium',1207:'Easy',1208:'Medium',1209:'Medium',1218:'Medium',1219:'Medium',1221:'Easy',1222:'Medium',1232:'Easy',1233:'Medium',
+  1201:'Medium',1202:'Medium',1207:'Easy',1208:'Medium',1209:'Medium',1218:'Medium',1219:'Medium',1221:'Easy',1222:'Medium',1232:'Easy',1233:'Medium',
   1234:'Hard',1235:'Hard',1248:'Medium',1249:'Medium',1250:'Easy',1253:'Medium',1254:'Hard',1255:'Hard',1261:'Medium',1262:'Medium',
   1263:'Hard',1266:'Easy',1267:'Medium',1268:'Medium',1269:'Hard',1277:'Medium',1283:'Medium',1287:'Easy',1288:'Medium',1290:'Easy',1291:'Medium',
   1295:'Easy',1296:'Medium',1297:'Medium',1301:'Hard',1302:'Medium',1306:'Medium',1309:'Easy',1310:'Medium',1312:'Hard',1313:'Easy',1314:'Medium',
