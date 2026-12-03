@@ -12777,6 +12777,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  1203: {
+    intuition:
+      'The ordering has two layers. Items inside one group must form a contiguous block, and beforeItems edges must still hold. Give every ungrouped item its own singleton group so every item belongs to exactly one block. Build an item graph from every dependency, and a group graph from dependencies that cross groups, deduping parallel group edges so indegrees stay honest. Kahn topological sort on items and on groups either exposes a cycle or produces both orders. Bucket the item order by group, then concatenate those buckets in group order so blocks stay contiguous while respecting both constraint levels.',
+    algorithm: [
+      'Clone group and replace each -1 with a fresh group id, tracking the new group count.',
+      'For every before edge u to v, add the item edge and, when groups differ, add a unique group edge.',
+      'Run Kahn topo on items and on groups. Return an empty array if either leaves nodes unprocessed.',
+      'Place items into per group buckets following the item topological order.',
+      'Append buckets in the group topological order into the answer array.',
+    ],
+    example: {
+      input: 'n = 8, m = 2, group = [-1,-1,1,0,0,1,0,-1], beforeItems with 6 before 1,3,4 and 5 before 2 and 3 before 4',
+      steps: [
+        'Ungrouped items become singleton groups. Cross group edges order group 0 before group 1 among others.',
+        'Item topo and group topo both succeed, and concatenating buckets yields a valid contiguous layout such as 6,3,4,5,2,0,7,1.',
+      ],
+      output: '[6,3,4,5,2,0,7,1]',
+    },
+    pitfalls: [
+      'Deduplicate group edges. Multiple item dependencies between the same two groups must add only one indegree.',
+      'A cycle at either level means no answer. Check both topo lengths, not only the item sort.',
+      'Do not mutate the caller group array if you care about purity. Clone before assigning virtual groups.',
+      'Empty groups still appear as nodes with indegree zero and must be included in the group topo count.',
+    ],
+  },
+
 }
 
 export default explanations

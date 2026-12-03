@@ -11589,6 +11589,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+
+  'm-coloring-problem': {
+    intuition:
+      'Graph coloring asks whether each vertex can get one of m labels so no edge is monochromatic. With V at most 20 the right tool is backtracking: assign colors vertex by vertex and abandon a branch as soon as a neighbor clash appears. Ordering vertices by decreasing degree surfaces tight constraints early and prunes more of the tree. Before searching, note that every simple graph is colorable with maxDegree plus one colors by the greedy bound, so that case returns true immediately. Self loops make coloring impossible because a vertex would need two different colors at once.',
+    algorithm: [
+      'Scan the adjacency list for self loops and for the maximum degree Delta.',
+      'If m is at least Delta plus one, return true.',
+      'Sort vertex indices by decreasing degree to build the search order.',
+      'DFS on the next vertex in that order: try colors 1..m that do not appear on any neighbor, recurse, then undo.',
+      'Return true when every vertex is colored, otherwise false after all colors fail.',
+    ],
+    example: {
+      input: 'triangle adj = [[1,2],[0,2],[0,1]], m = 2 and m = 3',
+      steps: [
+        'With m = 2 every assignment leaves some edge with matching ends, so the search returns false.',
+        'With m = 3 the greedy bound already allows an immediate true, and an explicit coloring also exists.',
+      ],
+      output: 'false, then true',
+    },
+    pitfalls: [
+      'Check neighbor colors only among already painted vertices. Uncolored neighbors have color 0 and never block a choice.',
+      'Do not confuse this decision problem with finding the chromatic number. You only need feasibility for the given m.',
+      'm greater than or equal to Delta plus one is always enough, but fewer colors may still work, so still search when the bound does not apply.',
+      'Worst case remains exponential. The degree order and early bound only improve typical runtime under V <= 20.',
+    ],
+  },
+
 }
 
 export default gfgExplanations
