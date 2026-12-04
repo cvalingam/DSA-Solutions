@@ -361,22 +361,28 @@ const gfgExplanations: Record<string, RichExplanation> = {
   // ─── Directed Graph Cycle ─────────────────────────────────────────────────────
   'directed-graph-cycle': {
     intuition:
-      'A directed cycle exists iff DFS finds a back edge - an edge pointing to an ancestor in the current DFS stack. Use two states: "in-stack" (currently being explored) and "visited" (fully explored). A back edge leads to an "in-stack" node.',
+      'In a directed graph a cycle is a back edge into a vertex that is still on the active DFS path. Track three states per node: unvisited, currently on the path, and fully finished. Entering a node marks it on path. If a neighbor is already on path, that edge closes a directed cycle. After all outgoing edges are explored, mark the node finished so later cross or forward edges into it are not mistaken for cycles. Start a fresh DFS from every still unvisited vertex so disconnected components are covered, including self loops which immediately see the node on its own path.',
     algorithm: [
-      'visited[n]=false, inStack[n]=false.',
-      'DFS(u): visited[u]=inStack[u]=true.',
-      'For each neighbor v: if !visited: DFS(v). If cycle found, return true.',
-      'Else if inStack[v]: return true (back edge → cycle).',
-      'inStack[u]=false. Return false.',
+      'Allocate a state array of size V, initially all unvisited (0).',
+      'For each vertex still unvisited, run DFS.',
+      'On entry set state to on path (1). For each outgoing neighbor, return true if it is on path, or recurse if it is unvisited and that call finds a cycle.',
+      'After neighbors are done, set state to finished (2) and return false for this branch.',
+      'Return false only if every component finishes without a back edge.',
     ],
     example: {
-      input: 'Graph: 0→1→2→0 (cycle)',
+      input: 'adj = [[1],[2],[0,3],[]]',
       steps: [
-        'DFS(0): mark. DFS(1): mark. DFS(2): neighbor 0 is inStack → cycle!',
+        'DFS from 0 goes to 1 then 2.',
+        'From 2 the edge back to 0 finds 0 still on the path, so a cycle is reported.',
       ],
       output: 'true',
     },
-    pitfalls: ['For directed graphs, use inStack (recursion stack). For undirected graphs, just use visited + parent tracking.'],
+    pitfalls: [
+      'Visited alone is not enough. A finished node can be reached again without forming a new cycle.',
+      'Clear the on path mark by moving to finished after exploring, or later branches will false positive.',
+      'Undirected cycle detection uses parent skipping instead of an on path stack. Do not mix the two templates.',
+      'Kahn topological sort is an alternative: if fewer than V nodes peel off, a cycle exists.',
+    ],
   },
 
   // ─── Edit Distance ───────────────────────────────────────────────────────────

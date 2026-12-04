@@ -1,41 +1,35 @@
-﻿// Approach: DFS with three states: unvisited, in-stack, visited. Cycle exists if DFS reaches an in-stack node.
-// Time: O(V+E) Space: O(V)
-import java.util.*;
+// Approach: DFS with three states: unvisited, on the current path, and done.
+// Hitting a node already on the path means a directed back edge and a cycle.
+// Restart from every unvisited vertex for disconnected pieces.
+// Complexity: O(V + E) time, O(V) extra space.
+import java.util.ArrayList;
 
 class Solution {
-    public boolean isCyclic(int V, int[][] edges) {
-        List<List<Integer>> graph = new ArrayList<>();
-        int[] indegree = new int[V];
-
-        for (int i = 0; i < V; i++)
-            graph.add(new ArrayList<>());
-
-        for (int[] edge : edges) {
-            int u = edge[0];
-            int v = edge[1];
-            graph.get(u).add(v);
-            indegree[v]++;
-        }
-
-        Queue<Integer> q = new LinkedList<>();
+    public boolean isCyclic(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        int[] state = new int[V]; // 0 = unvisited, 1 = on path, 2 = done
 
         for (int i = 0; i < V; i++) {
-            if (indegree[i] == 0)
-                q.offer(i);
+            if (state[i] == 0 && dfs(i, adj, state)) {
+                return true;
+            }
         }
+        return false;
+    }
 
-        List<Integer> result = new ArrayList<>();
+    private boolean dfs(int u, ArrayList<ArrayList<Integer>> adj, int[] state) {
+        state[u] = 1;
 
-        while (!q.isEmpty()) {
-            int node = q.poll();
-            result.add(node);
-            for (int adj : graph.get(node)) {
-                indegree[adj]--;
-                if (indegree[adj] == 0)
-                    q.offer(adj);
+        for (int v : adj.get(u)) {
+            if (state[v] == 1) {
+                return true;
+            }
+            if (state[v] == 0 && dfs(v, adj, state)) {
+                return true;
             }
         }
 
-        return result.size() != V;
+        state[u] = 2;
+        return false;
     }
 }

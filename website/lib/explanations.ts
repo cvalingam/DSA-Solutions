@@ -12804,6 +12804,32 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  3884: {
+    intuition:
+      'You need the smallest index i whose character equals the character mirrored from the other end at n minus one minus i. Walk i from the left toward the middle and stop at the first equality. Pairs past the middle only repeat comparisons already considered, so checking through floor of n over two is enough, and for odd length the center compares with itself and always matches. Even length strings can miss every pair and correctly return minus one.',
+    algorithm: [
+      'Let n be the length of s.',
+      'For i from 0 to (n + 1) / 2 exclusive, compare s[i] with s[n - 1 - i].',
+      'Return i on the first match.',
+      'If the loop ends with no match, return -1.',
+    ],
+    example: {
+      input: 's = "abcacbd"',
+      steps: [
+        'i = 0 compares a with d and fails.',
+        'i = 1 compares b with b and succeeds, so the answer is 1.',
+      ],
+      output: '1',
+    },
+    pitfalls: [
+      'Include the middle index on odd lengths. Stopping at n / 2 alone skips the center when n is odd.',
+      'Do not scan the whole string. The second half only rechecks mirrored pairs in reverse.',
+      'Returning the first hit from the left guarantees the smallest index.',
+      'A single character string always returns 0 because it mirrors onto itself.',
+    ],
+  },
+
 }
 
 export default explanations
