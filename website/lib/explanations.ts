@@ -12830,6 +12830,32 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  3561: {
+    intuition:
+      'Removals cascade like matched brackets: whenever two alphabet neighbors sit next to each other, including a and z on the circular alphabet, that pair disappears and new neighbors may collide. A stack holds the suffix that has already survived. For each next character, if it is consecutive with the top, pop the top; otherwise push. Every successful pop mirrors deleting the leftmost remaining adjacent pair in one linear pass, so the characters left on the stack are exactly the final string.',
+    algorithm: [
+      'Allocate a character buffer and a top index as an explicit stack.',
+      'For each character c in s, if the stack is non empty and abs(top - c) is 1 or 25, decrement top.',
+      'Otherwise write c at top and increment.',
+      'Return a string built from the buffer prefix of length top.',
+    ],
+    example: {
+      input: 's = "adcb"',
+      steps: [
+        'Push a, then d. c is consecutive with d so pop d, then b is consecutive with a so pop a.',
+        'The stack is empty, which is the answer.',
+      ],
+      output: '""',
+    },
+    pitfalls: [
+      'Treat a and z as consecutive. Their absolute difference is 25, not 1.',
+      'A single left to right stack pass is enough. Explicitly scanning for the leftmost pair repeatedly would be quadratic.',
+      'Pop only once per character. The new top is checked against later characters, which creates the cascade.',
+      'Empty string is a valid answer when everything cancels.',
+    ],
+  },
+
 }
 
 export default explanations

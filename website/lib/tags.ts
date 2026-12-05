@@ -1318,6 +1318,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   3542: ['array', 'greedy', 'simulation'],
   3546: ['array', 'matrix', 'prefix-sum', 'greedy'],
   3548: ['array', 'matrix', 'prefix-sum', 'greedy'],
+  3561: ['string', 'stack'],
   3562: ['array', 'dynamic-programming', 'greedy', 'sorting'],
   3568: ['array', 'matrix', 'breadth-first-search', 'bit-manipulation'],
   3567: ['array', 'sliding-window', 'matrix'],

@@ -11622,6 +11622,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+
+  'count-strongly-connected-components': {
+    intuition:
+      'A strongly connected component is a maximal set of vertices where every pair can reach each other along directed paths. Tarjan finds all of them in one DFS. Each vertex gets a discovery time and a low link value, the earliest discovery reachable through the DFS tree and on stack back edges. Vertices stay on a stack while their component is still open. When a vertex has low equal to discovery, nothing above it on the stack can escape to an earlier ancestor, so that vertex roots an SCC: pop until it appears and count one component. Starting DFS from every unvisited vertex covers the whole graph.',
+    algorithm: [
+      'Initialize disc, low, and state arrays, plus an explicit integer stack and a timer.',
+      'DFS on each unvisited u: set disc and low to the next timer, push u, mark on stack.',
+      'For each neighbor v, recurse if unvisited and take min low, or if v is on stack take min with disc[v].',
+      'If low[u] equals disc[u], pop the stack until u, mark those nodes done, and increment the SCC count.',
+      'Return the SCC count after every vertex is processed.',
+    ],
+    example: {
+      input: 'adj = [[1],[2],[0],[4],[]]',
+      steps: [
+        'DFS through 0,1,2 finds low values that collapse {0,1,2} into one SCC when 0 is the root.',
+        'Later starts at 3 and 4 each form singleton components, for a total of 3.',
+      ],
+      output: '3',
+    },
+    pitfalls: [
+      'Only use on stack neighbors when updating low with disc[v]. Finished nodes must not pull the low link backward incorrectly.',
+      'Pop the entire component when a root is found. Leaving nodes on the stack corrupts later components.',
+      'Isolated vertices and self loops are valid SCCs and must still be counted.',
+      'Kosaraju with two DFS passes is an alternative with the same asymptotic cost.',
+    ],
+  },
+
 }
 
 export default gfgExplanations
