@@ -12856,6 +12856,34 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  2097: {
+    intuition:
+      'Each pair is a directed edge from its first number to its second, and a valid arrangement uses every edge exactly once while each edge starts where the previous one ended. That is precisely an Eulerian path. The problem guarantees one exists, so the only questions are where to begin and how to walk it. A node with one more outgoing than incoming edge must be the start; if every node is balanced the path is a circuit and any edge source works. Hierholzer then walks unused edges greedily, and whenever a node runs out of edges it is appended to the result, which builds the route in reverse order.',
+    algorithm: [
+      'Build adjacency stacks from each pair and track balance = out degree minus in degree per node.',
+      'Pick the node with balance 1 as the start, or pairs[0][0] when none exists.',
+      'Push the start onto an explicit stack. While the stack is not empty, look at the top node.',
+      'If it still has unused edges, pop one edge and push its destination; otherwise pop the node into the path list.',
+      'The path list holds nodes in reverse, so read consecutive nodes from the back to form the answer pairs.',
+    ],
+    example: {
+      input: 'pairs = [[5,1],[4,5],[11,9],[9,4]]',
+      steps: [
+        'Node 11 has balance 1, so the walk starts there.',
+        'Edges lead 11 to 9, 9 to 4, 4 to 5, and 5 to 1, where the walk dead ends.',
+        'Reading the recorded nodes back gives the chained pairs.',
+      ],
+      output: '[[11,9],[9,4],[4,5],[5,1]]',
+    },
+    pitfalls: [
+      'Use an iterative stack. A recursive walk can nest once per edge, and 1e5 edges risks a stack overflow.',
+      'Starting at an arbitrary node fails when the path is not a circuit. Always prefer the node whose out degree exceeds its in degree.',
+      'Node values reach 1e9, so map them with a dictionary rather than an array.',
+      'Do not append edges as soon as you take them. Only the post order of dead ends yields a correct Eulerian path.',
+    ],
+  },
+
 }
 
 export default explanations

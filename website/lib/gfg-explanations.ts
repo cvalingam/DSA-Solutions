@@ -11649,6 +11649,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+
+  'ancestor-nodes-in-dag': {
+    intuition:
+      'An ancestor of v is any vertex that can reach v along directed edges. Running a separate search for every vertex repeats the same work many times. Instead, visit vertices in topological order so every parent is complete before its children are touched. Then the ancestors of v are simply the union, over each parent u, of the ancestors of u plus u itself. Storing every set as a bitset turns that union into a word by word OR, handling 64 vertices per operation. Reading the set bits from low to high produces each answer list already in ascending order, so no sorting is needed.',
+    algorithm: [
+      'Compute in degrees and seed a queue with every vertex of in degree zero.',
+      'Pop vertices in Kahn order. For each edge u to v, OR the bitset of u into the bitset of v and set bit u.',
+      'Decrement the in degree of v and enqueue it when it reaches zero.',
+      'For each vertex, scan its bitset word by word and emit the index of every set bit.',
+    ],
+    example: {
+      input: 'adj = [[3,4],[3],[4,7],[5,6,7],[6],[],[],[]]',
+      steps: [
+        'Vertex 3 receives bits 0 and 1 from its parents.',
+        'Vertex 6 merges the sets from 3 and 4, collecting 0, 1, 2, 3 and 4.',
+        'Every list comes out sorted because bits are read from low to high.',
+      ],
+      output: '[[],[],[],[0,1],[0,2],[0,1,3],[0,1,2,3,4],[0,1,2,3]]',
+    },
+    pitfalls: [
+      'Merge only after the parent is final. Processing out of topological order misses ancestors that arrive later.',
+      'Remember to add the parent itself, not just the parent ancestors.',
+      'A per vertex reverse DFS works but costs V times (V + E) and allocates a fresh visited array each time.',
+      'The output alone can hold V squared entries, so that term cannot be beaten.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

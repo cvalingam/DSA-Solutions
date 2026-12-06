@@ -1,52 +1,50 @@
-// Approach: Eulerian path - find start node (outDegree - inDegree = 1 or arbitrary); Hierholzer's DFS.
-// Time: O(n) Space: O(n)
+// Approach: Treat pairs as directed edges and find an Eulerian path with
+// iterative Hierholzer. Start at the node whose out-degree exceeds in-degree by
+// one (or any node if the path is a circuit). Walk unused edges with an explicit
+// stack, record nodes as they dead-end, then reverse to get the node sequence.
+// Time: O(n)  Space: O(n)
+public class Solution {
+    public int[][] ValidArrangement(int[][] pairs) {
+        var graph = new Dictionary<int, Stack<int>>();
+        var balance = new Dictionary<int, int>();
 
-public class Solution
-{
-    public int[][] ValidArrangement(int[][] pairs)
-    {
-        List<int[]> ans = new List<int[]>();
-        Dictionary<int, Stack<int>> graph = new Dictionary<int, Stack<int>>();
-        Dictionary<int, int> outDegree = new Dictionary<int, int>();
-        Dictionary<int, int> inDegrees = new Dictionary<int, int>();
-
-        foreach (int[] pair in pairs)
-        {
-            int start = pair[0];
-            int end = pair[1];
-            if (!graph.ContainsKey(start))
-                graph[start] = new Stack<int>();
-
-            graph[start].Push(end);
-            outDegree[start] = outDegree.GetValueOrDefault(start, 0) + 1;
-            inDegrees[end] = inDegrees.GetValueOrDefault(end, 0) + 1;
+        foreach (int[] p in pairs) {
+            int u = p[0], v = p[1];
+            if (!graph.TryGetValue(u, out var adj)) {
+                adj = new Stack<int>();
+                graph[u] = adj;
+            }
+            adj.Push(v);
+            balance[u] = balance.GetValueOrDefault(u) + 1;
+            balance[v] = balance.GetValueOrDefault(v) - 1;
         }
 
-        int startNode = GetStartNode(graph, outDegree, inDegrees, pairs);
-        Euler(graph, startNode, ans);
-        ans.Reverse();
-        return ans.ToArray();
-    }
-
-    private int GetStartNode(Dictionary<int, Stack<int>> graph, Dictionary<int, int> outDegree,
-                             Dictionary<int, int> inDegrees, int[][] pairs)
-    {
-        foreach (int u in graph.Keys)
-        {
-            if (outDegree.GetValueOrDefault(u, 0) - inDegrees.GetValueOrDefault(u, 0) == 1)
-                return u;
+        int start = pairs[0][0];
+        foreach (var kv in balance) {
+            if (kv.Value == 1) {
+                start = kv.Key;
+                break;
+            }
         }
-        return pairs[0][0]; // Arbitrarily choose a node.
-    }
 
-    private void Euler(Dictionary<int, Stack<int>> graph, int u, List<int[]> ans)
-    {
-        Stack<int> stack = graph.GetValueOrDefault(u);
-        while (stack != null && stack.Count > 0)
-        {
-            int v = stack.Pop();
-            Euler(graph, v, ans);
-            ans.Add(new int[] { u, v });
+        var path = new List<int>(pairs.Length + 1);
+        var stack = new Stack<int>();
+        stack.Push(start);
+
+        while (stack.Count > 0) {
+            int u = stack.Peek();
+            if (graph.TryGetValue(u, out var adj) && adj.Count > 0) {
+                stack.Push(adj.Pop());
+            } else {
+                path.Add(stack.Pop());
+            }
         }
+
+        int m = pairs.Length;
+        int[][] ans = new int[m][];
+        for (int i = 0; i < m; i++) {
+            ans[i] = new[] { path[m - i], path[m - i - 1] };
+        }
+        return ans;
     }
 }
