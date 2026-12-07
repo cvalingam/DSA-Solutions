@@ -12884,6 +12884,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  2086: {
+    intuition:
+      'Every hamster needs a bucket on at least one neighboring empty cell, and we want as few buckets as possible. Sweep from left to right. When we meet a hamster that is not yet fed, the cell to its right is the better choice whenever it is empty, because a bucket there can also feed a hamster sitting two cells ahead. After placing it, that next hamster is already covered, so we jump past it. If the right cell is unavailable, the left cell is the only option. If neither side is empty, that hamster can never be fed and the answer is minus one.',
+    algorithm: [
+      'Scan i from left to right and skip any cell that is not a hamster.',
+      'If i + 1 is an empty cell, place a bucket there, count it, and advance i by two extra cells.',
+      'Otherwise, if i - 1 is an empty cell, place a bucket there and count it.',
+      'Otherwise return -1, since this hamster has no free neighbor.',
+      'Return the bucket count after the scan.',
+    ],
+    example: {
+      input: 'hamsters = "H..H"',
+      steps: [
+        'The hamster at 0 takes a bucket at 1, and the scan jumps to index 3.',
+        'The hamster at 3 has no right cell, so it uses the empty cell at 2.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Prefer the right side. Choosing the left first can force an extra bucket for the next hamster.',
+      'A left bucket is never already placed when we reach it, because every right placement skips ahead past the cells it covers.',
+      'A pattern like HHH has a middle hamster with no empty neighbor, which makes the whole answer -1.',
+      'Counting while scanning avoids copying the string or recounting buckets at the end.',
+    ],
+  },
+
 }
 
 export default explanations

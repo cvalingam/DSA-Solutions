@@ -11676,6 +11676,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+
+  'shortest-path-with-at-most-k-nodes': {
+    intuition:
+      'Plain Dijkstra finds the cheapest path but ignores how many nodes it passes through, so it can return a cheap route that is too long. Bellman-Ford fits better because its rounds naturally count edges: after r rounds, every stored cost uses at most r edges. Allowing k intermediate nodes means at most k + 1 edges, so we run exactly k + 1 rounds. The key detail is relaxing each round only from the previous round costs, otherwise one round could chain several edges together and break the limit. If a round improves nothing, no later round can either, so we stop early.',
+    algorithm: [
+      'Fill cost with infinity and set cost[src] = 0.',
+      'Repeat k + 1 times: copy cost into a second buffer called next.',
+      'For each edge (u, v, w) with cost[u] finite, lower next[v] to cost[u] + w when that is cheaper.',
+      'Swap the two buffers. Stop early if no value changed during the round.',
+      'Return cost[dst], or -1 if it is still infinity.',
+    ],
+    example: {
+      input: 'edges = [[0,1,10],[1,2,20],[1,3,10],[2,5,30],[3,4,10],[4,5,10]], src = 0, dst = 5, k = 2',
+      steps: [
+        'The route 0, 1, 3, 4, 5 costs 40 but uses three intermediate nodes, which is over the limit.',
+        'Three rounds allow at most three edges, so the best valid route is 0, 1, 2, 5 with cost 60.',
+      ],
+      output: '60',
+    },
+    pitfalls: [
+      'Never relax in place within a round. Reading values written in the same round lets a path use more edges than allowed.',
+      'k counts intermediate nodes, so the number of rounds is k + 1, not k.',
+      'Skip edges whose source is still infinity to avoid overflow when adding the weight.',
+      'Reuse two arrays instead of cloning every round to avoid repeated allocation.',
+    ],
+  },
+
 }
 
 export default gfgExplanations
