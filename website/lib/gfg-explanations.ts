@@ -1750,12 +1750,29 @@ const gfgExplanations: Record<string, RichExplanation> = {
   },
 
   'minimum-spanning-tree': {
-    intuition: 'Find MST using Kruskal (sort edges, union-find) or Prim (greedy, min-heap). Minimum total edge weight connecting all vertices.',
+    intuition:
+      'A minimum spanning tree connects every vertex with the smallest total edge weight and no cycles. Prim grows that tree from a seed vertex by always adding the lightest edge that reaches a new vertex. A min heap stores candidate edges out of the current tree. To keep the heap small, remember the best known weight into each unvisited vertex and only push an edge when it improves that value. Stale heavier entries are skipped when they are popped later. Once V vertices have been taken, the tree is complete and the summed weights are the answer.',
     algorithm: [
-      "Kruskal: sort edges by weight. For each edge: if endpoints in different components (Union-Find), add to MST.",
-      "Prim: start from any node. Use min-heap to always extend with cheapest edge to unvisited node.",
+      'Set best[0] = 0 and fill the rest with infinity, then push (0, 0) onto a min heap.',
+      'While the heap is not empty and fewer than V vertices are taken, pop the lightest (weight, u).',
+      'Skip u if it is already visited. Otherwise mark it visited, add weight to the total, and increase the taken count.',
+      'For each neighbor v of u, if v is unvisited and the edge weight is less than best[v], update best[v] and push (weight, v).',
+      'Return the accumulated weight once the loop ends.',
     ],
-    pitfalls: ['Kruskal needs sorted edges + union-find. Prim is better for dense graphs.'],
+    example: {
+      input: 'undirected edges 0-1:2, 0-3:6, 1-2:3, 1-3:8, 1-4:5, 2-4:7, 3-4:9',
+      steps: [
+        'Start at 0, take edge 0-1 of weight 2, then 1-2 of weight 3, then 1-4 of weight 5, then 0-3 of weight 6.',
+        'Four edges join five vertices with total weight 16, which is the MST.',
+      ],
+      output: '16',
+    },
+    pitfalls: [
+      'Skip visited vertices when popping the heap. Lazy Prim leaves outdated heavier edges in the queue.',
+      'Stop once V vertices are taken. Continuing only wastes time scanning leftover heap entries.',
+      'Kruskal with union find is an alternative with the same asymptotic cost after sorting edges.',
+      'The graph is undirected in the adjacency list, so each edge appears twice; Prim still counts each tree edge once.',
+    ],
   },
 
   'number-of-distinct-islands': {

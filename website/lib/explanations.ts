@@ -12911,6 +12911,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  2256: {
+    intuition:
+      'For every split index i you need the absolute difference between the average of the left prefix and the average of the right suffix, using integer division, and you want the smallest such difference with the leftmost index on ties. Precompute the total sum once. Then walk i from left to right, grow a prefix sum, and treat the right sum as total minus prefix. The right average is defined as zero when the suffix is empty. Track the best difference and stop early if it ever hits zero, which is already optimal.',
+    algorithm: [
+      'Sum the whole array into total using 64 bit integers.',
+      'For each index i, add nums[i] to prefix and set suffix = total - prefix.',
+      'Left average is prefix divided by i + 1. Right average is 0 when i is the last index, otherwise suffix divided by n - 1 - i.',
+      'If the absolute difference is strictly smaller than the best so far, record i and the new best.',
+      'Break immediately when the difference is 0. Return the recorded index.',
+    ],
+    example: {
+      input: 'nums = [2,5,3,9,5,3]',
+      steps: [
+        'At i = 3 the left average of [2,5,3,9] is 4 and the right average of [5,3] is 4, so the difference is 0.',
+        'Zero is the smallest possible difference, so the answer is index 3.',
+      ],
+      output: '3',
+    },
+    pitfalls: [
+      'Use 64 bit sums. Element values and n can make the total overflow a 32 bit int.',
+      'When the right side is empty, the average is 0 by definition, not an error.',
+      'Update the answer only on a strictly smaller difference so the leftmost index wins ties.',
+      'Integer averages truncate toward zero. Do not round before comparing.',
+    ],
+  },
+
 }
 
 export default explanations
