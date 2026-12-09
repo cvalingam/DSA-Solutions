@@ -12938,6 +12938,34 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  2301: {
+    intuition:
+      'We want to know if sub can match some contiguous slice of s when each character in sub may be replaced at most once according to the given mappings. Since replacements are single step and never chain, a character a can become b if and only if a equals b or the pair (a, b) appears in mappings. Every character is standard ASCII, so we can precompute a flat 128 by 128 boolean table in constant space. Marking every character as mapping to itself lets us test any position with a single table lookup, sliding sub across all valid starts in s and bailing out on the first mismatch.',
+    algorithm: [
+      'Allocate a flat boolean table of size 128 * 128 and mark (c, c) as true for every ASCII character c.',
+      'For each [oldChar, newChar] in mappings, mark (oldChar, newChar) as true in the table.',
+      'Iterate every valid starting index i from 0 through s.length - sub.length.',
+      'Walk j along sub while canMap[sub[j], s[i + j]] is true; if j reaches sub.length, return true.',
+      'Return false if no starting index produces a full match.',
+    ],
+    example: {
+      input: 's = "fool3e7bar", sub = "leet", mappings = [["e","3"],["t","7"],["t","8"]]',
+      steps: [
+        'The table marks identity pairs plus e to 3, t to 7, and t to 8.',
+        'At start index 3, sub aligns with "l3e7": l matches l, e maps to 3, e matches e, and t maps to 7.',
+        'All four positions succeed, so the answer is true.',
+      ],
+      output: 'true',
+    },
+    pitfalls: [
+      'Mappings are one way and non transitive. Do not close the table under transitivity or reverse pairs.',
+      'Stop the outer loop at s.length - sub.length so you never read past the end of s.',
+      'Characters include digits and both uppercase and lowercase letters, so size the table for full ASCII 128 rather than only 26.',
+      'A flat 1D array indexed by (a << 7) | b avoids 2D bounds checks and keeps the inner loop tight.',
+    ],
+  },
+
 }
 
 export default explanations

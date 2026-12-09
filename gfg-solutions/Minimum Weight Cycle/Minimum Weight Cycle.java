@@ -1,79 +1,80 @@
-﻿// Approach: For each edge (u,v,w), find shortest path from u to v without using that edge. Cycle weight = path + w.
-// Time: O(V * E log V) Space: O(V)
-import java.util.*;
+﻿// Approach: Floyd-Warshall minimum weight cycle. Before relaxing through vertex
+// k, dist[i][j] holds the shortest path using only intermediates < k, so for
+// any i < j < k with edges (i, k) and (k, j), dist[i][j] + w[i][k] + w[k][j]
+// is a valid cycle with maximum vertex k. Self-loops and parallel edges are
+// handled while loading the weight matrix from the adjacency list.
+// Complexity: O(V^3) time, O(V^2) extra space.
+import java.util.ArrayList;
+import java.util.Arrays;
 
 class Solution {
-    public int findMinCycle(int V, int[][] edges) {
-        // Build adjacency list
-        List<List<Pair>> graph = new ArrayList<>();
-        for (int i = 0; i < V; i++)
-            graph.add(new ArrayList<>());
+    public int findMinCycle(ArrayList<ArrayList<ArrayList<Integer>>> adj) {
+        int V = adj.size();
+        final int INF = 100_000_000;
+        int[][] weight = new int[V][V];
+        int[][] dist = new int[V][V];
 
-        for (int[] edge : edges) {
-            int u = edge[0], v = edge[1], w = edge[2];
-            graph.get(u).add(new Pair(v, w));
-            graph.get(v).add(new Pair(u, w));
+        for (int i = 0; i < V; i++) {
+            Arrays.fill(weight[i], INF);
+            weight[i][i] = 0;
         }
 
-        int minCycle = Integer.MAX_VALUE;
-
-        // Try each edge
-        for (int[] edge : edges) {
-            int u = edge[0], v = edge[1], w = edge[2];
-
-            // Temporarily remove edge (u,v)
-            removeEdge(graph, u, v, w);
-
-            // Dijkstra from u to v
-            int dist = dijkstra(V, graph, u, v);
-            if (dist != Integer.MAX_VALUE) {
-                minCycle = Math.min(minCycle, dist + w);
-            }
-
-            // Restore edge
-            graph.get(u).add(new Pair(v, w));
-            graph.get(v).add(new Pair(u, w));
-        }
-
-        return minCycle == Integer.MAX_VALUE ? -1 : minCycle;
-    }
-
-    private void removeEdge(List<List<Pair>> graph, int u, int v, int w) {
-        graph.get(u).removeIf(p -> p.node == v && p.weight == w);
-        graph.get(v).removeIf(p -> p.node == u && p.weight == w);
-    }
-
-    private int dijkstra(int V, List<List<Pair>> graph, int src, int target) {
-        int[] dist = new int[V];
-        Arrays.fill(dist, Integer.MAX_VALUE);
-        PriorityQueue<Pair> pq = new PriorityQueue<>(Comparator.comparingInt(p -> p.weight));
-        pq.add(new Pair(src, 0));
-        dist[src] = 0;
-
-        while (!pq.isEmpty()) {
-            Pair cur = pq.poll();
-            int node = cur.node, d = cur.weight;
-
-            if (node == target)
-                return d;
-
-            for (Pair neighbor : graph.get(node)) {
-                int next = neighbor.node, weight = neighbor.weight;
-                if (dist[next] > d + weight) {
-                    dist[next] = d + weight;
-                    pq.add(new Pair(next, dist[next]));
+        int minCycle = INF;
+        for (int u = 0; u < V; u++) {
+            for (ArrayList<Integer> e : adj.get(u)) {
+                int v = e.get(0), w = e.get(1);
+                if (u == v) {
+                    minCycle = Math.min(minCycle, w);
+                    continue;
+                }
+                if (v < u) {
+                    continue;
+                }
+                if (weight[u][v] != INF) {
+                    minCycle = Math.min(minCycle, weight[u][v] + w);
+                }
+                if (w < weight[u][v]) {
+                    weight[u][v] = w;
+                    weight[v][u] = w;
                 }
             }
         }
-        return Integer.MAX_VALUE;
-    }
-};
 
-class Pair {
-    int node, weight;
+        for (int i = 0; i < V; i++) {
+            System.arraycopy(weight[i], 0, dist[i], 0, V);
+        }
 
-    Pair(int n, int w) {
-        node = n;
-        weight = w;
+        for (int k = 0; k < V; k++) {
+            for (int i = 0; i < k; i++) {
+                int wik = weight[i][k];
+                if (wik == INF) {
+                    continue;
+                }
+                for (int j = i + 1; j < k; j++) {
+                    int wkj = weight[k][j];
+                    if (wkj != INF && dist[i][j] != INF) {
+                        int cycle = dist[i][j] + wik + wkj;
+                        if (cycle < minCycle) {
+                            minCycle = cycle;
+                        }
+                    }
+                }
+            }
+
+            for (int i = 0; i < V; i++) {
+                int dik = dist[i][k];
+                if (dik == INF || i == k) {
+                    continue;
+                }
+                for (int j = i + 1; j < V; j++) {
+                    int dkj = dist[k][j];
+                    if (dkj != INF && dik + dkj < dist[i][j]) {
+                        dist[i][j] = dist[j][i] = dik + dkj;
+                    }
+                }
+            }
+        }
+
+        return minCycle == INF ? -1 : minCycle;
     }
 }

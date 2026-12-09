@@ -3340,12 +3340,30 @@ const gfgExplanations: Record<string, RichExplanation> = {
   },
 
   'minimum-weight-cycle': {
-    intuition: 'Find minimum weight cycle in undirected weighted graph. For each edge, find shortest path between its endpoints without using that edge.',
+    intuition:
+      'Every simple cycle of at least three vertices has a unique highest indexed vertex k, flanked by two distinct neighbors i and j that are both smaller than k. In Floyd Warshall, right before we allow vertex k as an intermediate, dist[i][j] holds the shortest path between i and j using only vertices strictly less than k. That path cannot touch k, so adding the direct edges (i, k) and (k, j) forms a valid cycle whose maximum vertex is k. Checking all pairs i < j < k before relaxing through k finds the lightest cycle in cubic time, while self loops and parallel edges are caught while loading the weight matrix.',
     algorithm: [
-      'For each edge (u,v,w): remove edge, run Dijkstra from u to v. Cycle weight = dist(u,v) + w.',
-      'Return minimum such weight.',
+      'Initialize weight and dist matrices with a safe infinity and 0 on the diagonal.',
+      'Load each undirected edge once (v > u): record self loops and parallel edge two cycles, and keep the lightest edge per pair.',
+      'For each k from 0 to V - 1, check all i < j < k with edges (i, k) and (k, j) and minimize dist[i][j] + w[i][k] + w[k][j].',
+      'Relax dist[i][j] and its symmetric entry dist[j][i] through k for all j > i.',
+      'Return the minimum cycle weight found, or -1 if none exists.',
     ],
-    pitfalls: ['O(E * (V+E) log V). Alternatively: shortest cycle via modified BFS/Dijkstra from each node.'],
+    example: {
+      input: 'V = 5, edges = [[0,1,2],[1,2,2],[1,3,1],[1,4,1],[0,4,3],[2,3,4]]',
+      steps: [
+        'When k = 4, dist[0][1] is 2 using only vertices below 4.',
+        'Adding edges (0, 4) of weight 3 and (4, 1) of weight 1 gives cycle 0, 1, 4, 0 of weight 6.',
+        'No lighter cycle exists, so the answer is 6.',
+      ],
+      output: '6',
+    },
+    pitfalls: [
+      'Check cycles before updating dist with k. Checking after would allow paths that already pass through k and produce invalid walks.',
+      'Use a safe infinity such as 1e8 so adding three values never overflows a 32 bit integer.',
+      'In an undirected adjacency list each edge appears twice; process only v > u so you do not mistake the reverse direction for a parallel edge.',
+      'Exploiting symmetry by updating only j > i and mirroring dist[j][i] cuts the relaxation work in half.',
+    ],
   },
 
   'minimum-height-roots': {

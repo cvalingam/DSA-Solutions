@@ -1012,6 +1012,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   2290: ['array', 'breadth-first-search', 'graph', 'heap', 'matrix', 'shortest-path'],
   2294: ['array', 'binary-search', 'greedy', 'sorting'],
   2300: ['array', 'two-pointers', 'binary-search', 'sorting'],
+  2301: ['array', 'hash-table', 'string', 'string-matching'],
   2302: ['array', 'binary-search', 'prefix-sum', 'sliding-window'],
   2311: ['array', 'binary-search', 'dynamic-programming', 'greedy'],
   2322: ['array', 'bit-manipulation', 'tree', 'depth-first-search'],
