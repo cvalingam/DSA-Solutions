@@ -12966,6 +12966,34 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  2295: {
+    intuition:
+      'Every element in nums is distinct, and each operation replaces an existing value with a value that is not currently present. Scanning the array on every operation would be quadratic, so instead we maintain a dictionary that maps each live value to its current index in nums. When an operation changes oldVal to newVal, we look up the index in constant time, write newVal directly into nums[index], delete oldVal from the map, and record newVal at that same index. Because every replacement keeps all values distinct, the map stays bounded at size n and the entire sequence runs in linear time.',
+    algorithm: [
+      'Create a dictionary pre-sized to nums.length and store indexOf[nums[i]] = i for every element.',
+      'For each operation [oldVal, newVal], fetch idx = indexOf[oldVal].',
+      'Set nums[idx] = newVal.',
+      'Remove oldVal from indexOf and insert indexOf[newVal] = idx.',
+      'Return the updated nums array.',
+    ],
+    example: {
+      input: 'nums = [1,2,4,6], operations = [[1,3],[4,7],[6,1]]',
+      steps: [
+        '1 is at index 0, so nums becomes [3,2,4,6] and 3 maps to 0.',
+        '4 is at index 2, so nums becomes [3,2,7,6] and 7 maps to 2.',
+        '6 is at index 3, so nums becomes [3,2,7,1] and 1 maps to 3.',
+      ],
+      output: '[3,2,7,1]',
+    },
+    pitfalls: [
+      'A previously removed value can reappear in a later operation, as 1 does in the example, so remove oldVal or overwrite cleanly.',
+      'Pre-sizing the dictionary to nums.length and removing replaced keys prevents unnecessary rehashing.',
+      'Values can reach 1e6, so a dictionary is cleaner than allocating a million-entry array when n is small.',
+      'Update nums in place rather than rebuilding it from the map at the end.',
+    ],
+  },
+
 }
 
 export default explanations

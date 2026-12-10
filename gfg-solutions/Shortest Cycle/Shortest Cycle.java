@@ -1,47 +1,48 @@
-﻿// Approach: BFS from each node. When revisiting a node in BFS tree, compute cycle length. Track minimum.
-// Time: O(V * (V+E)) Space: O(V)
-import java.util.*;
+﻿// Approach: BFS from each vertex to find the shortest cycle (girth) in an
+// undirected unweighted graph. Revisit of a non-parent vertex closes a cycle of
+// length dist[u] + dist[v] + 1. Reuse dist, parent, and an array queue across
+// runs, and prune each BFS once 2 * dist[u] >= best.
+// Complexity: O(V * (V + E)) time, O(V) extra space.
+import java.util.ArrayList;
+import java.util.Arrays;
 
 class Solution {
-    public int shortCycle(int V, int[][] edges) {
-        List<List<Integer>> g = new ArrayList<>();
-        for (int i = 0; i < V; i++)
-            g.add(new ArrayList<>());
-
-        for (int[] e : edges) {
-            int u = e[0], v = e[1];
-            g.get(u).add(v);
-            g.get(v).add(u);
-        }
-
+    public int shortCycle(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
         int ans = Integer.MAX_VALUE;
+        int[] dist = new int[V];
+        int[] parent = new int[V];
+        int[] queue = new int[V];
 
         for (int start = 0; start < V; start++) {
-            int[] dist = new int[V];
-            int[] parent = new int[V];
             Arrays.fill(dist, -1);
-            Arrays.fill(parent, -1);
-
-            Queue<Integer> queue = new LinkedList<>();
-            queue.add(start);
+            int head = 0, tail = 0;
             dist[start] = 0;
+            parent[start] = -1;
+            queue[tail++] = start;
 
-            while (!queue.isEmpty()) {
-                int node = queue.poll();
+            while (head < tail) {
+                int u = queue[head++];
+                int du = dist[u];
+                if (2 * du >= ans) {
+                    break;
+                }
 
-                for (int nbr : g.get(node)) {
-                    if (dist[nbr] == -1) {
-                        dist[nbr] = dist[node] + 1;
-                        parent[nbr] = node;
-                        queue.add(nbr);
-                    } else if (parent[node] != nbr) {
-                        int cycleLen = dist[node] + dist[nbr] + 1;
-                        ans = Math.min(ans, cycleLen);
+                for (int v : adj.get(u)) {
+                    if (dist[v] == -1) {
+                        dist[v] = du + 1;
+                        parent[v] = u;
+                        queue[tail++] = v;
+                    } else if (parent[u] != v) {
+                        int cycleLen = du + dist[v] + 1;
+                        if (cycleLen < ans) {
+                            ans = cycleLen;
+                        }
                     }
                 }
             }
         }
-        
-        return (ans == Integer.MAX_VALUE) ? -1 : ans;
+
+        return ans == Integer.MAX_VALUE ? -1 : ans;
     }
 }

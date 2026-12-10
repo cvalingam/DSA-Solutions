@@ -5832,11 +5832,29 @@ const gfgExplanations: Record<string, RichExplanation> = {
   },
 
   'shortest-cycle': {
-    intuition: 'Find length of shortest cycle in an undirected graph. BFS from each node.',
+    intuition:
+      'The shortest cycle in an undirected unweighted graph is its girth. Running BFS from a starting vertex explores vertices in order of their shortest distance from that start. Whenever the search from u sees an already visited neighbor v that is not the BFS parent of u, the tree paths from the start to u and v together with the edge (u, v) close a cycle of length dist[u] + dist[v] + 1. Repeating this from every vertex guarantees that the true shortest cycle is discovered with its start on the cycle. Reusing the distance, parent, and queue arrays avoids allocation overhead, and once twice dist[u] reaches the best length found so far, no remaining node in that BFS can improve it.',
     algorithm: [
-      'For each node: BFS tracking distances. When back edge found to already-visited node: cycle length = dist[u]+dist[v]+1.',
+      'Allocate reusable dist, parent, and primitive queue arrays of size V and set ans to infinity.',
+      'For each start vertex from 0 to V - 1, reset dist to -1, set dist[start] = 0, parent[start] = -1, and enqueue start.',
+      'While the queue is not empty, pop u. If 2 * dist[u] is at least ans, break out of this BFS early.',
+      'For each neighbor v of u: if dist[v] is -1, set dist[v] = dist[u] + 1, parent[v] = u, and enqueue v; otherwise if v is not parent[u], minimize ans with dist[u] + dist[v] + 1.',
+      'Return -1 if ans is still infinity, otherwise return ans.',
     ],
-    pitfalls: ['O(V*(V+E)). BFS-based cycle detection. Shortest cycle = girth of graph.'],
+    example: {
+      input: '4-cycle adj = [[1,3],[0,2],[1,3],[2,0]]',
+      steps: [
+        'BFS from 0 visits 1 and 3 at distance 1, then 2 at distance 2 from 1.',
+        'When 3 checks neighbor 2, 2 is already visited at distance 2 and is not the parent of 3, giving length 1 + 2 + 1 = 4.',
+      ],
+      output: '4',
+    },
+    pitfalls: [
+      'Do not run BFS from only one vertex. A cycle that does not pass through the root can be reported with extra tail edges attached unless every vertex is tried as start.',
+      'Check parent[u] != v so the undirected edge back to the immediate parent is not mistaken for a cycle.',
+      'Use 2 * dist[u] >= ans for pruning, not 2 * dist[u] + 1 >= ans, because a neighbor can sit one level earlier at dist[u] - 1.',
+      'If the graph is a forest with no cycles, return -1.',
+    ],
   },
 
   'shortest-path-using-atmost-one-curved-edge': {
