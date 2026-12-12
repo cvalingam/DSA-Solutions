@@ -3367,11 +3367,28 @@ const gfgExplanations: Record<string, RichExplanation> = {
   },
 
   'minimum-height-roots': {
-    intuition: 'Find root(s) of tree that minimize height (minimum height trees). Topological leaf-trimming.',
+    intuition:
+      'The roots that minimize tree height are the center of the tree, and a tree has either one center or two adjacent centers. Peeling leaves layer by layer reveals them: every current degree 1 node is removed together, degrees of their neighbors drop, and new leaves appear. After enough rounds only one or two nodes remain, and those are exactly the minimum height roots. Single node and two node trees are base cases that return their vertices immediately. Sorting the final list keeps the output stable for the judge.',
     algorithm: [
-      'Repeatedly remove leaf nodes (degree 1) until 1 or 2 nodes remain. Those are the MHT roots.',
+      'If V is 1 return [0]. If V is 2 return [0, 1].',
+      'Build a degree array from the adjacency list and enqueue every degree 1 leaf.',
+      'While more than two vertices remain, dequeue the current leaf layer, decrement neighbor degrees, and enqueue any neighbor that reaches degree 1.',
+      'Collect the remaining queue contents, sort them, and return that list.',
     ],
-    pitfalls: ['Same as LC 310. At most 2 answers (center of tree). Trim leaves layer by layer like BFS.'],
+    example: {
+      input: 'path adj = [[1],[0,2],[1]]',
+      steps: [
+        'Leaves 0 and 2 are trimmed in the first round.',
+        'Only vertex 1 remains, which is the unique minimum height root.',
+      ],
+      output: '[1]',
+    },
+    pitfalls: [
+      'Stop when two nodes remain, not one. A path of even edge count has two centers.',
+      'Use the adjacency list degrees directly. Rebuilding an edge list is unnecessary.',
+      'ArrayDeque is a better Java queue than LinkedList for this peel.',
+      'Isolated degree 0 nodes only appear for V = 1 under a tree input.',
+    ],
   },
 
   '2d-difference-array': {
@@ -4092,12 +4109,28 @@ const gfgExplanations: Record<string, RichExplanation> = {
   },
 
   'graph-diameter': {
-    intuition: 'Find diameter of a graph (longest shortest path between any two nodes). Two BFS for trees; Floyd-Warshall for general graphs.',
+    intuition:
+      'In a tree, or any connected undirected unweighted graph that behaves like one for this purpose, the diameter is the longest shortest path between two vertices. A standard two pass BFS finds it: start from an arbitrary vertex, locate a farthest vertex u, then start from u and take the farthest distance found. That second distance is the diameter. Reusing a distance array and a primitive queue across both passes avoids LinkedList overhead and keeps the work strictly linear in the size of the graph.',
     algorithm: [
-      'For tree: BFS from any node to find farthest node u. BFS from u to find farthest node v. Diameter = dist(u,v).',
-      'For general graph: Floyd-Warshall, then max of all dist[i][j].',
+      'If V is at most 1, return 0.',
+      'Allocate reusable dist and queue arrays of size V.',
+      'BFS from vertex 0 and record the farthest vertex u together with distances.',
+      'BFS again from u, reusing the same buffers, and return the farthest distance from that run.',
     ],
-    pitfalls: ['Tree diameter: two-BFS trick works perfectly. General graph: O(V^3) Floyd-Warshall.'],
+    example: {
+      input: 'path adj = [[1],[0,2],[1]]',
+      steps: [
+        'BFS from 0 finds farthest vertex 2 at distance 2.',
+        'BFS from 2 also reaches distance 2, which is the diameter.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'The first BFS start can be any vertex. The farthest vertex from it must lie at one end of a diametral path.',
+      'Return the distance, not the farthest node index.',
+      'Reuse buffers between passes. Allocating a new queue each time is wasteful under large V.',
+      'For general weighted graphs this trick fails and you need all pairs distances instead.',
+    ],
   },
 
   'group-balls-by-sequence': {

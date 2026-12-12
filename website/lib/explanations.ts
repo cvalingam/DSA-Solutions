@@ -12994,6 +12994,86 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  1578: {
+    intuition:
+      'Adjacent balloons of the same color must be thinned until only one remains in each run. For a run of length k you must remove k minus 1 balloons, and the cheapest plan is to remove every balloon except the one whose neededTime is largest. Scanning left to right, keep a running maximum inside the current color run. When the next balloon shares that color, add the smaller of the run maximum and the new cost to the answer, then raise the run maximum if needed. When the color changes, reset the run maximum to the new balloon.',
+    algorithm: [
+      'Initialize ans to 0 and runMax to neededTime[0].',
+      'For each index i from 1 to n - 1, compare colors[i] with colors[i - 1].',
+      'On a match, add min(runMax, neededTime[i]) to ans and set runMax to the larger of the two costs.',
+      'On a color change, set runMax to neededTime[i].',
+      'Return ans.',
+    ],
+    example: {
+      input: 'colors = "abaac", neededTime = [1,2,3,4,5]',
+      steps: [
+        'The only same color run is the two a balloons with costs 3 and 4.',
+        'Removing the cheaper one costs 3 and leaves the cost 4 balloon.',
+      ],
+      output: '3',
+    },
+    pitfalls: [
+      'Never remove both balloons in a length two run. Always keep the more expensive one.',
+      'Reset the run maximum when the color changes so costs from the previous run do not leak forward.',
+      'A single pass is enough. Grouping runs explicitly is unnecessary work.',
+      'neededTime values fit in 32 bit ints for the sum under the given constraints, but keep ans as int carefully if you change types.',
+    ],
+  },
+
+
+  3732: {
+    intuition:
+      'You must replace exactly one element with a value whose absolute value is at most 1e5, then maximize the product of any three distinct indices. Any product of three original numbers is at most 1e5 times the absolute product of two of them, because the third factor is at most 1e5 in absolute value. The same bound holds when the third factor is the replacement. That upper bound is achieved by taking the two largest absolute values in the array and replacing a third index with plus or minus 1e5 to make the sign positive. Therefore the answer is simply 1e5 times those two absolute values.',
+    algorithm: [
+      'Scan the array once, tracking the largest and second largest absolute values mx and mx2.',
+      'For each element x, let v = abs(x). If v is greater than mx, shift mx into mx2 and set mx = v; else if v is greater than mx2, set mx2 = v.',
+      'Return mx * mx2 * 100000 using 64 bit arithmetic.',
+    ],
+    example: {
+      input: 'nums = [-5,7,0]',
+      steps: [
+        'The two largest absolute values are 7 and 5.',
+        'Replacing 0 with -100000 yields product 7 * 5 * 100000 = 3500000.',
+      ],
+      output: '3500000',
+    },
+    pitfalls: [
+      'Use 64 bit integers. The product of two 1e5 values and another 1e5 overflows a 32 bit int.',
+      'Absolute values matter, not sorted signed extremes. Two large negatives can dominate.',
+      'n is at least 3, so a third index always exists to hold the replacement.',
+      'Sorting by absolute value also works but costs an extra log factor.',
+    ],
+  },
+
+
+  3983: {
+    intuition:
+      's must become a subsequence of t after changing at most one character of s. Because a replacement can turn that character into anything, a mismatch may consume the next character of t freely. Keep two earliest end indices while walking s: a for matching with zero replacements and b for matching with at most one. For each character of s, slide both pointers forward through t. Pointer a must land on an exact match. Pointer b may either land on an exact match or jump to the index right after a, which spends the single replacement. If b ever reaches the length of t before s is finished, the match is impossible.',
+    algorithm: [
+      'If s is longer than t, return false immediately.',
+      'Initialize a = -1 and b = -1 as positions in t before any match.',
+      'For each character ch of s, advance b to the next exact match of ch, then set b = min(a + 1, b + 1).',
+      'Advance a to the next exact match of ch and increment a.',
+      'If b is at least t.length, return false. After all characters, return true.',
+    ],
+    example: {
+      input: 's = "cat", t = "chat"',
+      steps: [
+        'c matches at index 0 for both pointers.',
+        'a can match a at index 2, while b can instead take index 1 via the replacement.',
+        't then matches at the end for both, so the answer is true.',
+      ],
+      output: 'true',
+    },
+    pitfalls: [
+      'Update b before a so that a + 1 still refers to the previous character state.',
+      'A full match with zero replacements is already covered when b tracks a and never needs the free jump.',
+      'If s is longer than t, no amount of replacement helps, because each s character needs its own t index.',
+      'Do not try every replacement index. That would be quadratic under the 1e5 constraints.',
+    ],
+  },
+
 }
 
 export default explanations

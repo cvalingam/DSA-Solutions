@@ -1358,6 +1358,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   3723: ['math', 'string', 'greedy'],
   3727: ['array', 'greedy', 'sorting'],
   3731: ['array', 'hash-table'],
+  3732: ['array', 'greedy', 'sorting'],
   3737: ['array', 'prefix-sum', 'binary-indexed-tree'],
   3739: ['array', 'prefix-sum', 'binary-indexed-tree'],
   3754: ['math', 'simulation'],
@@ -1407,6 +1408,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   3934: ['array', 'hash-table', 'binary-search', 'string', 'rolling-hash', 'hash-function'],
   3946: ['array', 'math', 'dynamic-programming', 'number-theory'],
   3947: ['array', 'greedy', 'sorting', 'heap', 'number-theory'],
+  3983: ['string', 'two-pointers', 'greedy'],
 }
 
 /** Return tags for a given problem number. Returns [] if not in the map. */

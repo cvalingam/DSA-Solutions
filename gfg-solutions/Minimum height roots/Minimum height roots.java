@@ -1,51 +1,55 @@
-﻿// Approach: Topologically trim leaves repeatedly until 1 or 2 nodes remain. These are the MHT roots.
-// Time: O(V+E) Space: O(V+E)
-import java.util.*;
+﻿// Approach: Repeatedly trim leaves (degree 1) like a topological peel. The
+// last one or two remaining nodes are the tree centers and minimize height.
+// Handle single-node and two-node trees as base cases.
+// Complexity: O(V + E) time, O(V) extra space.
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Queue;
 
 class Solution {
+    public ArrayList<Integer> minHeightRoot(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        ArrayList<Integer> result = new ArrayList<>();
 
-    public ArrayList<Integer> minHeightRoot(int V, int[][] edges) {
-        ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
-        for (int i = 1; i <= V; i++) {
-            adj.add(new ArrayList<>());
+        if (V == 1) {
+            result.add(0);
+            return result;
+        }
+        if (V == 2) {
+            result.add(0);
+            result.add(1);
+            return result;
         }
 
-        int[] indegree = new int[V];
-        for (int[] edge : edges) {
-            int u = edge[0];
-            int v = edge[1];
-            indegree[u]++;
-            indegree[v]++;
-            adj.get(u).add(v);
-            adj.get(v).add(u);
-        }
-
-        Queue<Integer> q = new LinkedList<>();
+        int[] deg = new int[V];
         for (int i = 0; i < V; i++) {
-            if (indegree[i] == 1) {
-                q.add(i);
+            deg[i] = adj.get(i).size();
+        }
+
+        Queue<Integer> leaves = new ArrayDeque<>();
+        for (int i = 0; i < V; i++) {
+            if (deg[i] == 1) {
+                leaves.offer(i);
             }
         }
 
-        ArrayList<Integer> result = new ArrayList<>();
-        while (V > 2) {
-            int size = q.size();
-            V -= size;
-            while (size > 0) {
-                int u = q.remove();
+        int remaining = V;
+        while (remaining > 2) {
+            int size = leaves.size();
+            remaining -= size;
+            for (int i = 0; i < size; i++) {
+                int u = leaves.poll();
                 for (int v : adj.get(u)) {
-                    indegree[v]--;
-                    if (indegree[v] == 1) {
-                        q.add(v);
+                    if (--deg[v] == 1) {
+                        leaves.offer(v);
                     }
                 }
-                size--;
             }
         }
-        while (!q.isEmpty()) {
-            result.add(q.remove());
-        }
 
+        result.addAll(leaves);
+        Collections.sort(result);
         return result;
     }
 }
