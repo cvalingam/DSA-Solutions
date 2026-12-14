@@ -13074,6 +13074,32 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  2088: {
+    intuition:
+      'A fertile pyramid is completely determined by its apex and height. The largest upright pyramid with apex at a fertile cell equals one plus the minimum of the largest upright pyramids rooted at the three cells directly below it, because each lower row of the pyramid must itself support a smaller pyramid. Filling that recurrence from the bottom of the grid upward yields every upright apex height in linear time. Inverse pyramids are the same recurrence mirrored and filled from the top downward. A height of h at an apex contributes exactly h minus 1 valid plots, since single cell pyramids are disallowed. Rolling arrays store only the previous row so the grid never needs to be copied or reversed.',
+    algorithm: [
+      'Allocate a rolling dp row and seed it with the bottom (or top) grid row.',
+      'For upright pyramids, walk rows from bottom to top. For each inner fertile cell set dp = 1 + min of the three cells below and add dp - 1 to the answer.',
+      'Repeat the same pass from top to bottom for inverse pyramids.',
+      'Return the sum of both passes.',
+    ],
+    example: {
+      input: 'grid = [[0,1,1,0],[1,1,1,1]]',
+      steps: [
+        'The bottom row seeds heights of 1 on fertile cells.',
+        'Cell (0,1) and (0,2) each form one upright pyramid of height 2, for a total of 2.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Boundary cells can never be apexes of height greater than 1, so leave their dp as the raw grid value and never add them to the answer.',
+      'Do not mutate the input grid. Rolling arrays already isolate each pass.',
+      'Barren cells must reset dp to 0 so they do not inflate heights above them.',
+      'Count both orientations. Forgetting the inverse pass undercounts the answer.',
+    ],
+  },
+
 }
 
 export default explanations

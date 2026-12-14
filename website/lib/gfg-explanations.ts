@@ -4133,6 +4133,31 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'reachable-rooms': {
+    intuition:
+      'A room is reachable from every other room exactly when it sits in the unique sink strongly connected component of the digraph of gates. Compressing SCCs yields a DAG; if that DAG has more than one sink, no room can be reached from every component, so the answer is zero. Otherwise every room in the single sink SCC is reachable from everywhere. Finding a mother vertex of the transposed graph locates a room that everyone can reach, and a DFS from that room in the original graph visits precisely the sink SCC, giving its size in linear time without an explicit condensation.',
+    algorithm: [
+      'Build the adjacency list and its transpose from the directed gates.',
+      'Run DFS over the transpose, remembering the last starting vertex as the mother candidate.',
+      'Reset visited and DFS again from the candidate on the transpose. If any room stays unvisited, return 0.',
+      'DFS from the candidate on the original graph and return the number of visited rooms.',
+    ],
+    example: {
+      input: 'n = 5, gates = [[1,2],[2,3],[3,4],[4,3],[5,4]]',
+      steps: [
+        'Rooms 3 and 4 form the unique sink SCC.',
+        'The mother of the transpose lands in that SCC, and the forward DFS counts exactly those two rooms.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Rooms are numbered from 1 to n. Size arrays with n + 1 and skip index 0.',
+      'Multiple sink SCCs must return 0 even when each sink is large on its own.',
+      'With no gates and n greater than 1 every room is its own sink, so the answer is 0.',
+      'Counting reachable rooms from the mother on the original graph works only because a sink SCC has no edges leaving it.',
+    ],
+  },
+
   'group-balls-by-sequence': {
     intuition: 'Group array elements into minimum number of subsequences where each is strictly increasing by 1.',
     algorithm: [
