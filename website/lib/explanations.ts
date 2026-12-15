@@ -13100,6 +13100,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+
+  1992: {
+    intuition:
+      'Every farmland group is a filled rectangle of ones, so it has a unique top left corner: a farmland cell with no farmland immediately above or to the left. Starting only from those corners avoids scanning the same group many times. From a top left, walk down while the column stays farmland and walk right while the row stays farmland to recover the bottom right. Recording those two corners describes the whole rectangle, and because interior cells are never treated as starts, there is no need to clear or mutate the grid.',
+    algorithm: [
+      'Scan every cell (row, col) of the land matrix.',
+      'Skip empty cells and any farmland that has farmland above or to the left.',
+      'From a top left, advance endRow downward while land[endRow][col] is farmland.',
+      'Advance endCol rightward while land[row][endCol] is farmland.',
+      'Append [row, col, endRow - 1, endCol - 1] to the answer list and continue.',
+    ],
+    example: {
+      input: 'land = [[1,0,0],[0,1,1],[0,1,1]]',
+      steps: [
+        'Cell (0,0) is a singleton rectangle ending at (0,0).',
+        'Cell (1,1) has no farmland above or left, and scanning finds bottom right (2,2).',
+      ],
+      output: '[[0,0,0,0],[1,1,2,2]]',
+    },
+    pitfalls: [
+      'Do not start a group from every farmland cell. Without the above or left filter you would emit duplicates.',
+      'Clearing the rectangle works but writes every cell; the top left filter keeps the grid read only and is usually faster.',
+      'The problem guarantees rectangular groups, so a 4 way DFS flood fill is unnecessary.',
+      'endRow and endCol land one past the last farmland cell, so subtract one when recording the corner.',
+    ],
+  },
+
 }
 
 export default explanations

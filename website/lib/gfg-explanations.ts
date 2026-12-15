@@ -4158,6 +4158,32 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'level-of-node': {
+    intuition:
+      'The level of a node is its BFS distance from the root at index 0 in an unweighted adjacency list. Expanding the frontier one layer at a time makes every dequeued node share the same distance from the root. The first time the target appears at the front of the queue, that shared distance is the answer. Marking a vertex visited when it is enqueued prevents duplicate work and keeps the search linear in the size of the graph. If the queue drains without seeing the target, the node is unreachable and the result is minus one.',
+    algorithm: [
+      'Enqueue vertex 0, mark it visited, and set level to 0.',
+      'While the queue is not empty, process the current layer size.',
+      'For each dequeued node, return level immediately if it equals x.',
+      'Enqueue every unvisited neighbor and mark it visited.',
+      'After the layer finishes, increment level. Return -1 if the search ends.',
+    ],
+    example: {
+      input: 'adj = [[1,2],[0,3],[0],[1]], x = 3',
+      steps: [
+        'Level 0 holds 0. Level 1 holds 1 and 2.',
+        'Level 2 dequeues 3, so the answer is 2.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Mark visited on enqueue, not dequeue, or the same neighbor can enter the queue many times.',
+      'Process one full layer before incrementing level so all nodes at distance d share the same counter.',
+      'Return -1 when x never appears. Do not confuse that with level 0, which is reserved for the root.',
+      'ArrayDeque is a better Java queue than LinkedList for this BFS.',
+    ],
+  },
+
   'group-balls-by-sequence': {
     intuition: 'Group array elements into minimum number of subsequences where each is strictly increasing by 1.',
     algorithm: [

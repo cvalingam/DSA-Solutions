@@ -925,6 +925,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   1975: ['array', 'greedy', 'matrix'],
   1976: ['dynamic-programming', 'graph', 'topological-sort', 'shortest-path'],
   1980: ['array', 'hash-table', 'string', 'backtracking'],
+  1992: ['array', 'depth-first-search', 'breadth-first-search', 'matrix'],
   1994: ['array', 'math', 'dynamic-programming', 'bit-manipulation', 'number-theory'],
   1995: ['array', 'hash-table', 'enumeration'],
   2007: ['array', 'hash-table'],
