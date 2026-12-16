@@ -1358,6 +1358,32 @@ const gfgExplanations: Record<string, RichExplanation> = {
     pitfalls: ['Pop order matters: pop b first, then a, compute a op b (not b op a).'],
   },
 
+  'euler-circuit-and-path': {
+    intuition:
+      'An Eulerian trail walks every edge exactly once. In an undirected graph that walk exists only when every vertex that touches an edge belongs to one connected piece, because a second edge component cannot be reached without repeating an edge. Degree parity then names the kind of trail. When every degree is even, the walk can start and finish at the same vertex, so the graph has an Euler circuit and the answer is 2. When exactly two vertices have odd degree, the walk must start at one of them and finish at the other, so the graph has an Euler path and the answer is 1. Any larger odd count, or a leftover component that still contains edges, gives 0. A graph with no edges is already Eulerian. Counting degrees first also lets the check stop as soon as a third odd vertex appears, and an explicit stack keeps a very long path from overflowing recursion.',
+    algorithm: [
+      'Scan every adjacency list. Skip isolated vertices, remember the first vertex with positive degree, and count odd degrees.',
+      'Return 0 immediately once more than two odd degrees appear.',
+      'If no vertex has an edge, return 2.',
+      'Walk from the remembered start with an explicit stack, marking each vertex when it is pushed.',
+      'If any unvisited vertex still has an edge, return 0. Otherwise return 2 when the odd count is 0 and 1 when it is 2.',
+    ],
+    example: {
+      input: 'adj = [[1,2],[0,2],[0,1]]',
+      steps: [
+        'Every degree is 2, and a walk from vertex 0 reaches both other vertices.',
+        'Zero odd degrees on one connected edge component means an Euler circuit.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Isolated vertices do not break the answer. Connectivity is required only among vertices that still have edges.',
+      'Two disconnected edges form two odd pairs that cannot share one trail, so the answer is 0 even though each piece looks simple.',
+      'Mark a vertex visited when it is pushed, or the same neighbor can enter the stack many times.',
+      'Return codes are 2 for a circuit, 1 for a path only, and 0 when neither trail exists.',
+    ],
+  },
+
   // ─── Find median in a stream ──────────────────────────────────────────────────
   'find-median-in-a-stream': {
     intuition: 'Maintain two heaps: max-heap for lower half, min-heap for upper half. Median is the top of the larger heap (or average of both tops).',

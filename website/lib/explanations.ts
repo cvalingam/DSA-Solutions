@@ -9726,6 +9726,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3738: {
+    intuition:
+      'A contiguous window fails to be non-decreasing only where a value is strictly smaller than the value before it. One replacement can repair only the breaks that touch the rewritten index, so a repairable window holds at most two drops, and those two drops must sit on neighboring indices. Growing a window from left to right and remembering the drop positions still inside it is enough to decide whether one rewrite can fix the window. With no drops the window is already valid. With one drop, rewrite either side of that break and check that the new value can sit between the surrounding numbers. With two drops, the outer values must be able to meet at the middle index. When the window cannot be repaired, move the left edge forward and discard any break that leaves the window. Each index enters and leaves once, so the longest valid window is found in linear time with constant extra memory.',
+    algorithm: [
+      'Scan right from 0 to n - 1 and record each index where nums[right] < nums[right - 1].',
+      'Keep at most the first three drop indices so a third drop can be detected and then shrunk away.',
+      'A window is valid with zero drops, with one drop that can be bridged by rewriting that index or the previous index, or with two consecutive drops whose outer values can meet.',
+      'While the current window is invalid, advance left and remove a drop whose index is no longer inside the window.',
+      'After the window is valid, update the answer with right - left + 1 and continue.',
+    ],
+    example: {
+      input: 'nums = [1,2,3,1,2]',
+      steps: [
+        'The prefix [1,2,3] is already non-decreasing, so length 3 is valid without a rewrite.',
+        'Extending through index 3 creates a drop from 3 to 1. Rewriting that 1 to 3 joins [1,2,3,3], a valid window of length 4.',
+        'The final 2 cannot stay attached after that rewrite, so the longest answer remains 4.',
+      ],
+      output: '4',
+    },
+    pitfalls: [
+      'One drop is not always repairable. In [8,10,2,9] neither rewriting 10 nor rewriting 2 can sit between the neighbors.',
+      'Two drops can be repaired only when they share the middle index and the outer values are in order.',
+      'Equal neighbors are allowed, so a drop means a strict decrease, not a flat step.',
+      'The rewritten value may be any integer, so only the neighboring order matters, not the original value at that index.',
+    ],
+  },
+
   3739: {
     intuition:
       'Identical counting rule to LC 3737: target is a strict majority in a subarray when +1/−1 encoding yields a positive sum. Use a Fenwick tree over shifted prefix sums to count how many earlier prefixes are strictly smaller than the current one. Part II only changes constraints - the answer can exceed 32-bit range, so accumulate in long and return long from CountMajoritySubarrays.',
