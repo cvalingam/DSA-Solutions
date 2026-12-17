@@ -1377,6 +1377,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   3867: ['array', 'math', 'number-theory', 'sorting', 'two-pointers'],
   3870: ['math'],
   3871: ['math'],
+  3872: ['array', 'enumeration', 'two-pointers'],
   3875: ['array', 'math'],
   3876: ['array', 'math'],
   3886: ['array', 'math', 'enumeration', 'sorting'],

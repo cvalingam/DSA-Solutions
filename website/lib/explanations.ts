@@ -12324,6 +12324,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3872: {
+    intuition:
+      'An arithmetic subarray keeps one constant gap between neighboring values. One replacement can repair a break only at the index where that gap changes, and the new value must continue the gap already used by the run on the left. A forward scan therefore grows a window while the gap stays the same. When the gap changes, the scan pretends to rewrite the breaking value so the old gap continues, then measures how far the later values already follow that repaired gap. The window then restarts at the break, because any longer answer that uses the new gap begins there. A forward scan alone can miss an outlier that sits just before a long arithmetic tail, because the useful rewrite is the earlier value rather than the later break. The same scan on the reversed array catches that shape. Each repaired suffix is walked once, and later breaks inside that suffix stop immediately, so both scans stay linear and need only a few counters.',
+    algorithm: [
+      'Scan the array from left to right and keep the current gap, the window start, and the best length.',
+      'While the next gap matches, extend the window and update the best length.',
+      'When the gap changes, replace the breaking value with the value that continues the old gap, then walk forward while later values keep that gap.',
+      'Record that repaired length, restart the window at the break, and adopt the new gap.',
+      'Repeat the same scan on the reversed order and return the larger of the two lengths.',
+    ],
+    example: {
+      input: 'nums = [9,7,5,10,1]',
+      steps: [
+        'The prefix [9,7,5] keeps gap -2.',
+        'At 10 the gap changes. Rewriting 10 as 3 continues gap -2, and the next value 1 keeps that gap.',
+        'The repaired window covers the whole array, so the answer is 5.',
+      ],
+      output: '5',
+    },
+    pitfalls: [
+      'A forward scan can miss a bad value that sits before the run it should join. The reverse scan covers that case.',
+      'Any two values form an arithmetic pair, but the useful answer is the longest window after at most one rewrite.',
+      'The replacement may be any integer, including a value outside the original range.',
+      'Restart the window at the break. Keeping the old start after the gap changes mixes two different gaps.',
+    ],
+  },
+
   2265: {
     intuition:
       'A node counts when its value equals the integer average of every node in its subtree. Postorder DFS returns each subtree sum and size, so a parent can combine both children in constant time and compare sum/count to its own value.',

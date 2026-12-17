@@ -4159,6 +4159,34 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'graph-is-tree-or-not': {
+    intuition:
+      'An undirected graph is a tree when it has exactly V minus 1 edges and those edges connect every vertex without closing a cycle. The edge count is checked first, because any other count already rules the graph out. Union find then reads the remaining edges. Each vertex begins as its own component. If an edge joins two vertices that already share a component, that edge returns to a component it already belongs to, which is a cycle, and the answer is false. Otherwise the two components merge. After V minus 1 successful merges, every vertex sits in one component, so the graph is connected and acyclic. Self loops and duplicate edges fail the same test, because both endpoints are already together before the union. Path compression and union by rank keep each lookup nearly constant, and the method stores only a parent and a rank for every vertex.',
+    algorithm: [
+      'Return false immediately when the number of edges is not V minus 1.',
+      'Initialize every vertex as its own parent with rank 0.',
+      'For each edge, find the roots of both endpoints.',
+      'If the roots are equal, return false because the edge closes a cycle.',
+      'Otherwise attach the shorter tree under the taller one, or increase the rank when the ranks match.',
+      'Return true after every edge has been united.',
+    ],
+    example: {
+      input: 'V = 4, edges = [[0,1],[1,2],[2,3]]',
+      steps: [
+        'There are exactly 3 edges.',
+        'Each union joins a new vertex, so no edge finds equal roots.',
+        'Four vertices and three successful unions leave one connected component.',
+      ],
+      output: 'true',
+    },
+    pitfalls: [
+      'A cycle can still have V minus 1 edges if another part of the graph is disconnected. The union step catches that cycle.',
+      'A self loop has equal endpoints, so the roots are already equal and the answer is false.',
+      'Duplicate edges count separately. The second copy finds the same component and fails.',
+      'V minus 1 edges with no cycle already implies connectivity, so a second traversal is unnecessary.',
+    ],
+  },
+
   'reachable-rooms': {
     intuition:
       'A room is reachable from every other room exactly when it sits in the unique sink strongly connected component of the digraph of gates. Compressing SCCs yields a DAG; if that DAG has more than one sink, no room can be reached from every component, so the answer is zero. Otherwise every room in the single sink SCC is reachable from everywhere. Finding a mother vertex of the transposed graph locates a room that everyone can reach, and a DFS from that room in the original graph visits precisely the sink SCC, giving its size in linear time without an explicit condensation.',
