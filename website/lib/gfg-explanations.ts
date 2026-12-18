@@ -10631,6 +10631,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'shortest-path-from-source-to-destination': {
+    intuition:
+      'Among all paths from src to dest, we want a shortest one, and when several share that weight we want the lexicographically smallest vertex sequence. Dijkstra from the destination labels every vertex with its shortest remaining distance to dest. An edge u to v then lies on some shortest path exactly when dist[u] equals dist[v] plus the edge weight. Walking from src and always taking the smallest numbered neighbor that satisfies that equality builds the lex smallest shortest path, because every prefix of that walk is itself the lex smallest way to stay on an optimal route. A second Dijkstra from the source is unnecessary once those destination distances exist.',
+    algorithm: [
+      'If src equals dest, return a one element list containing src.',
+      'Run Dijkstra from dest and store dist[v] as the shortest distance from v to dest.',
+      'If dist[src] is still infinite, return [-1].',
+      'Start at src. While the current vertex is not dest, scan its neighbors and keep the smallest neighbor v with dist[current] == dist[v] + weight.',
+      'Append that neighbor and continue until dest is reached, then return the collected path.',
+    ],
+    example: {
+      input: 'edges = [[1,2,1],[1,3,1],[2,4,1],[3,4,1],[4,6,1]], src = 1, dest = 6',
+      steps: [
+        'Dijkstra from 6 gives equal shortest length 3 for both 1-2-4-6 and 1-3-4-6.',
+        'From 1 the eligible next vertices are 2 and 3. The smaller one is 2.',
+        'From 2 the only shortest continuation is 4, then 6, so the path is [1,2,4,6].',
+      ],
+      output: '[1, 2, 4, 6]',
+    },
+    pitfalls: [
+      'Running Dijkstra only from the source is not enough when several shortest paths exist. Distances to the destination are what certify each next hop.',
+      'Always pick the smallest eligible neighbor. Any larger choice can lose the lexicographic order even if the total weight stays optimal.',
+      'Vertices are one indexed in this stub. Remember adj.get(node - 1) when reading the adjacency list.',
+      'Handle src == dest before the walk. Otherwise the loop never starts and the answer should still be [src].',
+    ],
+  },
+
   'shortest-path-from-1-to-n': {
     intuition:
       'Starting at 1, each move either adds 1 or multiplies by 3. Filling a DP table up to n works but is linear in n. The same distances appear by walking backward from n: subtract 1, or divide by 3 whenever n is a multiple of 3. Taking the divide whenever it is available is optimal, because each forward multiply covers a long stretch that would otherwise need many additions.',

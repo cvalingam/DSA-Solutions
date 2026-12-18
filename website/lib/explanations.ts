@@ -10468,6 +10468,35 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3500: {
+    intuition:
+      'Each time a new subarray starts at index l, every remaining cost from l to the end is charged once more with the factor k. Paying that charge up front removes the subarray index from the DP state. With prefix sums S for nums and C for cost, the minimum cost of the first i elements becomes f[i] = S[i]*C[i] + k*C[n] + min over earlier cuts j of f[j] - (S[i]+k)*C[j]. That minimum is a classic lower hull query: each cut is a point (C[j], f[j]), and the query slope S[i]+k grows as i grows. Because both the x-coordinates and the slopes are strictly increasing, a deque can maintain the hull so every index is pushed and popped at most once.',
+    algorithm: [
+      'Build prefix sums S and C for nums and cost.',
+      'Set f[0] = 0 and put index 0 on an empty hull deque.',
+      'For each i from 1 to n, let slope = S[i] + k.',
+      'Drop hull fronts while the second point is at least as good as the first under that slope.',
+      'Take the front index j and set f[i] = S[i]*C[i] + k*C[n] + f[j] - slope*C[j].',
+      'Drop hull backs that break lower convexity with the new point i, then push i.',
+      'Return f[n].',
+    ],
+    example: {
+      input: 'nums = [3,1,4], cost = [4,6,6], k = 1',
+      steps: [
+        'Prefix S is [0,3,4,8] and C is [0,4,10,16].',
+        'After i = 1 and i = 2 the hull keeps earlier cuts that still look good.',
+        'At i = 3 the best cut yields total cost 110, matching the split [3,1] then [4].',
+      ],
+      output: '110',
+    },
+    pitfalls: [
+      'Do not keep the subarray count as a third DP dimension. The upfront k charge already covers it.',
+      'Hull convexity comparisons can overflow 64-bit products. Use a wide integer type for the cross multiply.',
+      'Query slopes and cost prefixes must both be monotone for the deque to stay correct.',
+      'f[0] starts at 0 with an empty prefix. Forgetting that seed breaks every later transition.',
+    ],
+  },
+
   3501: {
     intuition:
       'Each query restricts the trade to substring s[l..r] (virtually flanked by 1s). Outside characters never change, so the answer is always globalOnes + bestGainInside[l..r]. The best gain is still “sum of two adjacent zero-runs,” but runs may be clipped when l or r cuts into a zero block, and only pairs fully inside the query window are eligible - so offline RMQ over adjacent zero-pair lengths answers every query in O(1) after an O(n log n) sparse-table build.',
