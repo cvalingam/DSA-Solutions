@@ -5331,6 +5331,34 @@ const gfgExplanations: Record<string, RichExplanation> = {
     pitfalls: ['Key insight: if you can make k jumps, you skip k-1 intermediate stones choosing the largest height differences.'],
   },
 
+  'minimize-the-heights': {
+    intuition:
+      'Each tower must move up by k or down by k, and the final height cannot be negative. After the heights are ordered, the cheapest way to shrink the gap is to raise a prefix of shorter towers and lower a suffix of taller towers. The new minimum can only come from the first tower after it rises or from the first tower of the lowered suffix. The new maximum can only come from the last tower of the raised prefix or from the last tower after it falls. Trying every split therefore covers every useful assignment. A split is skipped when lowering would produce a negative height. The heights need to be ordered first, but a comparison sort is unnecessary when the array is already monotonic, and otherwise a radix sort orders the non negative values in linear time.',
+    algorithm: [
+      'If the array is already ascending, keep it. If it is descending, reverse it. Otherwise radix sort the heights.',
+      'Start with the original gap between the last and first height.',
+      'For each split index i from 1 to n-1, skip the split when arr[i] is smaller than k.',
+      'Set the candidate minimum to the smaller of arr[0] + k and arr[i] - k.',
+      'Set the candidate maximum to the larger of arr[i-1] + k and arr[n-1] - k.',
+      'Keep the smallest candidate maximum minus candidate minimum, and return that gap.',
+    ],
+    example: {
+      input: 'k = 2, arr = [1, 5, 8, 10]',
+      steps: [
+        'The original gap is 10 - 1 = 9.',
+        'Raising 1 and lowering the rest gives heights 3, 3, 6, 8.',
+        'The new gap is 8 - 3 = 5, which is the minimum.',
+      ],
+      output: '5',
+    },
+    pitfalls: [
+      'Every tower must change by k. Leaving a tower unchanged is not allowed.',
+      'A height smaller than k cannot be decreased, because the result would be negative.',
+      'Adding k to every tower leaves the original gap unchanged, so that gap is always a valid starting answer.',
+      'The split scan is correct only after the heights are ordered. An unsorted array can pick the wrong minimum and maximum.',
+    ],
+  },
+
   'minimize-the-heights-i': {
     intuition: 'Minimize difference between max and min tower heights by adding or subtracting k exactly once from each.',
     algorithm: [

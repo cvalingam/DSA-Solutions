@@ -5891,6 +5891,33 @@ const explanations: Record<number, RichExplanation> = {
     pitfalls: ['Palindrome of length 3: c_middle_c. For each outer char, count distinct inner chars (not duplicates).'],
   },
 
+  1961: {
+    intuition:
+      'A prefix string of words is built only from the first few words, in order, and each chosen word must be used in full. That means s is valid only when it equals the concatenation of words[0] through words[k-1] for some k. Walking the words from left to right and matching their characters against s is enough to decide this. A mismatch, or a word that continues after s has already ended, proves that no prefix of the array can form s. The only successful stop is when every character of s has been matched and the current word has just finished, because ending in the middle of a word would mean that word was not used in full.',
+    algorithm: [
+      'Keep a pointer pos at the next unmatched character of s.',
+      'For each word, compare its characters with s starting at pos.',
+      'If s ends early or a character differs, return false.',
+      'After a whole word is consumed, return true if pos has reached the length of s.',
+      'If every word is processed and s is still unfinished, return false.',
+    ],
+    example: {
+      input: 's = "iloveleetcode", words = ["i","love","leetcode","apples"]',
+      steps: [
+        'The first word i matches the start of s.',
+        'love and leetcode continue the match and finish exactly at the end of s.',
+        'The remaining word apples is never needed, so the answer is true.',
+      ],
+      output: 'true',
+    },
+    pitfalls: [
+      's must end on a word boundary. A match that stops inside a word is not a prefix string.',
+      'The words must be taken from the front of the array. Skipping the first word and using later ones is not allowed.',
+      'Do not accept a concatenation that is only a prefix of s. The whole string s must be formed.',
+      'A character mismatch can be rejected immediately, even if later words might look similar.',
+    ],
+  },
+
   1971: {
     intuition:
       'Undirected graph connectivity: determine whether destination is reachable from source using any sequence of edges. BFS or DFS from source is sufficient; Union-Find also works if you prefer offline connectivity.',

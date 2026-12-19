@@ -918,6 +918,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   1945: ['string', 'simulation'],
   1948: ['hash-table', 'string', 'trie', 'depth-first-search'],
   1957: ['string', 'greedy'],
+  1961: ['array', 'two-pointers', 'string'],
   1963: ['two-pointers', 'string', 'greedy', 'stack'],
   1967: ['string'],
   1970: ['array', 'binary-search', 'depth-first-search', 'breadth-first-search', 'union-find', 'matrix'],
