@@ -6069,6 +6069,35 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  2104: {
+    intuition:
+      'The range of a subarray is its largest value minus its smallest value. Adding those ranges over every subarray is the same as adding every subarray maximum and subtracting every subarray minimum. Each value contributes as a maximum only in subarrays where no larger value appears beside it. A decreasing monotonic stack finds, for each index, the nearest earlier value that is at least as large and the nearest later value that is strictly larger. The number of subarrays where that index is the maximum is the product of the choices on its left and the choices on its right. An increasing stack does the same for minimums. Both stacks can be processed in one left to right scan, and each popped index adds its contribution immediately. When equal values meet, only one of them is allowed to claim the subarray, so ties are not counted twice.',
+    algorithm: [
+      'Scan from left to right, and process one extra position after the last index so values left on the stacks are finished.',
+      'For maximums, pop indices whose values are strictly smaller than the current value.',
+      'For each popped maximum index, multiply its value by the number of valid starts on its left and valid ends on its right, then add that product.',
+      'For minimums, pop indices whose values are strictly larger than the current value.',
+      'Subtract the matching minimum contribution for each popped index.',
+      'Push the current index onto both stacks unless the scan is at the extra final position.',
+      'Return the total of maximum contributions minus minimum contributions.',
+    ],
+    example: {
+      input: 'nums = [1,2,3]',
+      steps: [
+        'The single element subarrays each have range 0.',
+        '[1,2] and [2,3] each have range 1, and [1,2,3] has range 2.',
+        'The sum is 0 + 0 + 0 + 1 + 1 + 2 = 4.',
+      ],
+      output: '4',
+    },
+    pitfalls: [
+      'Equal values need one strict comparison and one non strict comparison on the two sides. Otherwise a subarray with equal extremes can be counted more than once.',
+      'Finish the indices that remain on both stacks at the end of the array, using the position just after the last index as their right boundary.',
+      'Values can be as large as 10^9 and there are many subarrays, so accumulate the answer in a long.',
+      'A subarray of one element has range zero, and it contributes equally to the maximum and minimum totals.',
+    ],
+  },
+
   2109: {
     intuition: 'Add spaces at given indices in a string. Build result character by character, inserting spaces at specified positions.',
     algorithm: [

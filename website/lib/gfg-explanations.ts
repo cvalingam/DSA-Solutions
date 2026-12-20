@@ -1602,13 +1602,31 @@ const gfgExplanations: Record<string, RichExplanation> = {
 
   // ─── Longest Common Substring ────────────────────────────────────────────────
   'longest-common-substring': {
-    intuition: 'DP: dp[i][j] = length of longest common substring ending at s1[i-1] and s2[j-1]. If chars match, dp[i][j]=dp[i-1][j-1]+1. Track global max.',
+    intuition:
+      'A common substring must appear as one continuous block in both strings. A suffix automaton built from one string represents every substring of that string, and it does so with a linear number of states. Building it on the shorter string keeps the structure smaller. Reading the other string through the automaton tracks the longest suffix of the part read so far that also occurs in the first string. If the next character can extend the current state, the matched length grows by one. If it cannot, suffix links move to shorter suffixes until an extension is possible, or the match drops to zero when the character does not occur at all. The longest matched length observed anywhere in this scan is the length of the longest common substring.',
     algorithm: [
-      'dp[i][j] = 0 if s1[i-1] != s2[j-1], else dp[i-1][j-1]+1.',
-      'Track max(dp[i][j]) across all i,j.',
+      'Put the shorter string first and create the initial automaton state.',
+      'Add each character of that string, creating a new state and cloning a state when two groups of substrings must be separated.',
+      'Start the scan of the other string at the initial state with matched length 0.',
+      'If the next character has a transition, follow it and increase the matched length.',
+      'If there is no transition, follow suffix links and shorten the matched length to the length of the reached state, until a transition exists or the start is reached.',
+      'Record the largest matched length and return it after the scan.',
     ],
-    example: { input: 's1="ABCBDAB", s2="BDCABA"', steps: ['dp fills up. Max common substring is "AB" or "BD" of length 2? Actually "BCB"/"BDCAB" → "BCA"? Let me recalculate: longest = "AB"=2... actually "ABCB" vs "BDCABA" → "AB"=2.'], output: '2' },
-    pitfalls: ['Unlike LCS, must be contiguous - reset dp[i][j]=0 on mismatch, no max with adjacent cells.'],
+    example: {
+      input: 's1 = "GeeksforGeeks", s2 = "GeeksQuiz"',
+      steps: [
+        'The automaton is built from the shorter string GeeksQuiz.',
+        'Scanning GeeksforGeeks matches G, e, e, k, and s, giving matched length 5.',
+        'Later characters cannot extend that match beyond 5, so the answer remains 5.',
+      ],
+      output: '5',
+    },
+    pitfalls: [
+      'A common substring is contiguous. Matching characters with gaps between them is a subsequence and does not count.',
+      'Uppercase and lowercase letters are different characters, so AAAA and aaaa share no common substring.',
+      'After following a suffix link, set the matched length to the maximum length stored for that state.',
+      'If the character is missing even at the initial state, reset the matched length to zero.',
+    ],
   },
 
   // ─── Longest Consecutive Subsequence ─────────────────────────────────────────

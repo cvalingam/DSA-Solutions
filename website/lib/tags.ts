@@ -963,6 +963,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   2096: ['tree', 'string', 'depth-first-search', 'binary-tree'],
   2097: ['depth-first-search', 'graph', 'eulerian-circuit'],
   2099: ['array', 'sorting', 'heap'],
+  2104: ['array', 'stack', 'monotonic-stack'],
   2106: ['array', 'binary-search', 'sliding-window', 'prefix-sum'],
   2109: ['array', 'string', 'simulation'],
   2110: ['array', 'dynamic-programming'],
