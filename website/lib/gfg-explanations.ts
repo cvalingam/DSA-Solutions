@@ -10999,6 +10999,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'original-array-from-prefix-sums': {
+    intuition:
+      'A prefix sum array stores, at each index, the sum of the original array from its first element through that index. The first prefix sum therefore equals the first original value, because nothing comes before it. Each later prefix sum is the previous prefix sum plus exactly one new original value. Subtracting the previous prefix sum from the current one removes everything that came earlier and leaves that new value. Repeating this difference from left to right reconstructs the whole original array in one pass. The result list is allocated with room for every element in advance, so adding values does not require the list to grow and copy its contents.',
+    algorithm: [
+      'Create the result list with capacity equal to the length of the prefix sum array.',
+      'Add presum[0] as the first original value.',
+      'For each index i from 1 to the end, compute presum[i] - presum[i - 1].',
+      'Add that difference to the result list.',
+      'Return the result list after every prefix sum has been processed.',
+    ],
+    example: {
+      input: 'presum = [5, 7, 10, 11, 18]',
+      steps: [
+        'The first original value is 5.',
+        'The next values are 7 - 5 = 2, 10 - 7 = 3, 11 - 10 = 1, and 18 - 11 = 7.',
+        'The prefix sums of [5, 2, 3, 1, 7] are [5, 7, 10, 11, 18].',
+      ],
+      output: '[5, 2, 3, 1, 7]',
+    },
+    pitfalls: [
+      'Do not subtract a previous value at index 0. The first original value is the first prefix sum itself.',
+      'Subtract the previous prefix sum, not the previous original value.',
+      'Negative differences are valid when the prefix sums decrease.',
+      'The output contains one value for every prefix sum, so the result has the same length as the input.',
+    ],
+  },
+
   'optimal-file-merge': {
     intuition:
       'Merging two files of sizes x and y costs x plus y, and the combined file can be merged again. Each later merge pays that size once more, so a file chosen early is paid the most times. Every step should therefore join the two smallest sizes still available. A binary heap keeps the sizes and returns those two in logarithmic time. Their sum is added to the total and pushed back as a new file. One file, or none, needs no merge and costs 0. The heap stores plain numbers rather than boxed integers.',

@@ -11660,6 +11660,35 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  2060: {
+    intuition:
+      'A number in an encoded string stands for a block of letters of that length, and those letters can be anything. Consecutive digits may also be split into several separate numbers, so a run such as 123 can mean one block of 123 letters or several smaller blocks whose lengths add up. The search follows both encoded strings from left to right and remembers only the difference between the wildcard characters that one side has produced and the other side has not yet matched. If that difference is zero and both current characters are letters, the letters must be identical. If one side is ahead, a letter from the other side can be matched against one of those wildcard characters. States that fail are remembered so the same combination of positions and difference is not explored again.',
+    algorithm: [
+      'For every run of consecutive digits, list every total obtained by splitting that run into one or more numbers.',
+      'Start at the beginning of both strings with difference 0.',
+      'If the current character of the first string begins a digit run, try each possible total and increase the difference by it.',
+      'Otherwise, if the current character of the second string begins a digit run, try each possible total and decrease the difference by it.',
+      'If the difference is positive, consume one character of the second string. If it is negative, consume one character of the first string.',
+      'If the difference is zero, consume both characters only when they are equal letters.',
+      'Return true when both strings are fully consumed and the difference is zero. Remember failed states.',
+    ],
+    example: {
+      input: 's1 = "internationalization", s2 = "i18n"',
+      steps: [
+        'The first letters i and i match.',
+        'In s2, 18 represents 18 wildcard characters, which match the next 18 letters of s1.',
+        'The final letters n and n match, so both encodings can come from the same original string.',
+      ],
+      output: 'true',
+    },
+    pitfalls: [
+      'A run of digits can be divided into separate numbers. Treating 123 only as the single value 123 misses valid splits.',
+      'Wildcard characters match any letter, but two explicit letters that face each other must be the same.',
+      'Both strings must finish together with no unmatched wildcard characters left.',
+      'Store failed states by both positions and the difference, because the same positions can behave differently for different differences.',
+    ],
+  },
+
   3568: {
     intuition:
       'You start at S with a fixed energy budget per stretch between recharge tiles R. Each move costs one energy unless you step onto R, which refills you. Every litter cell L must be visited at least once. The fewest moves is a shortest path in state space: position, remaining energy, and which litter spots are still dirty. Breadth-first search on that graph finds the answer.',
