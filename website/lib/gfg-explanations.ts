@@ -11994,6 +11994,36 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'total-point-counts-from-intervals': {
+    intuition:
+      'Each interval adds the same count to every point from l through r. Adding that count separately at every point inside the interval repeats work in proportion to the length of the interval. A difference array records only the places where the contribution changes. Adding count at index l starts the contribution there. Subtracting count at index r + 1 ends it immediately after r. When r is the last point, there is no position after it, so that subtraction is skipped. A prefix sum from left to right then accumulates every change, and each position receives the total of all intervals that cover it. The array that will be returned can store these differences, so the prefix sum is computed in place and no second array is needed.',
+    algorithm: [
+      'Create the result array of length n, initially filled with zeros.',
+      'For each interval [l, r, count], add count to result[l].',
+      'If r + 1 is less than n, subtract count from result[r + 1].',
+      'Scan from index 1 to n - 1 and add result[i - 1] to result[i].',
+      'Return the result array, where each index now holds the total count at that point.',
+    ],
+    example: {
+      input: 'n = 5, intervals = [[0, 1, 9], [1, 3, 5], [2, 4, 7]]',
+      steps: [
+        'Interval [0, 1, 9] adds 9 at index 0 and subtracts 9 at index 2.',
+        'Interval [1, 3, 5] adds 5 at index 1 and subtracts 5 at index 4.',
+        'Interval [2, 4, 7] adds 7 at index 2. It ends at the last point, so nothing is subtracted after it.',
+        'The difference array is [9, 5, -2, 0, -5].',
+        'The prefix sums are 9, 14, 12, 12, and 7.',
+      ],
+      output: '[9, 14, 12, 12, 7]',
+    },
+    pitfalls: [
+      'The points are numbered from 0 to n - 1, so l and r are used directly as indices.',
+      'The interval includes r, so the contribution is cancelled at r + 1.',
+      'Skip the cancellation when r + 1 equals n, because that index is outside the array.',
+      'The difference array must be converted with a prefix sum before it is returned.',
+      'With up to 10^5 intervals and a count of up to 10^4, a point total reaches at most 10^9, which still fits in an int.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

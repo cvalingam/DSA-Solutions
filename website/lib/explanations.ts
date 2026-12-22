@@ -13295,6 +13295,36 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3545: {
+    intuition:
+      'The number of distinct characters drops only when every occurrence of a character is deleted. Removing some copies leaves that character in the string, so those deletions cost characters without reducing the number of kinds. If the string has m distinct characters and m is at most k, nothing needs to be deleted. Otherwise exactly m minus k kinds must disappear completely. Each kind costs its frequency, so the cheapest choice is to remove the kinds that occur the fewest times. The string contains only lowercase English letters, so an array of 26 counters records every frequency. Each frequency is at most the length of the string, which lets the frequencies be grouped by value and visited from the smallest value upward. That grouping selects the rarest kinds without sorting.',
+    algorithm: [
+      'Count how many times each of the 26 lowercase letters appears in s.',
+      'Count the distinct letters that appear, and record how many letters share each frequency.',
+      'Return 0 when the number of distinct letters is at most k.',
+      'Otherwise set the number of kinds to remove to the distinct count minus k.',
+      'Visit frequencies from 1 upward, taking as many kinds at each frequency as are still needed.',
+      'Add the chosen count multiplied by that frequency to the deletion total.',
+      'Return the deletion total once enough kinds have been removed.',
+    ],
+    example: {
+      input: 's = "yyyzz", k = 1',
+      steps: [
+        'The letter y appears 3 times and the letter z appears 2 times, so there are 2 distinct letters.',
+        'Only 1 distinct letter may remain, so 1 kind must be removed.',
+        'The smaller frequency is 2, which belongs to z.',
+        'Deleting both occurrences of z leaves only y and costs 2 deletions.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Deleting only part of a character does not remove that character from the set of distinct characters.',
+      'If the string already has at most k distinct characters, return 0. The number of kinds to remove is then zero or negative.',
+      'When several kinds share a frequency, any of them can be removed because each one costs the same number of deletions.',
+      'k can be larger than the number of distinct characters. That case still requires no deletions.',
+    ],
+  },
+
 }
 
 export default explanations
