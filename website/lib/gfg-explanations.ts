@@ -12024,6 +12024,36 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'largest-permutation-with-corner-insertions': {
+    intuition:
+      'Values arrive in a fixed order, and each one can only go to the front or the back of the sequence built so far. To make the result as large as possible in dictionary order, the first position matters most. A new value that is at least as large as the current front should therefore go to the front, and a smaller value should go to the back so it does not push the larger one away. Following this rule, the front is always the largest value seen so far. The final sequence is then the front values from newest to oldest, followed by the back values in arrival order. One buffer can hold both groups. Front values fill it from the right end moving left, which already places the newest first, and back values fill it from the left end moving right. No reversal or shifting is needed.',
+    algorithm: [
+      'Create a buffer of length n, with one pointer at the right end for front values and one at the left end for back values.',
+      'Read the values in order while remembering the current front.',
+      'If the value is at least the current front, make it the new front and write it at the next free slot from the right.',
+      'Otherwise write it at the next free slot from the left.',
+      'Copy the front group from the buffer into the result, then copy the back group after it.',
+      'Return the result.',
+    ],
+    example: {
+      input: 'arr = [3, 1, 4, 2, 5]',
+      steps: [
+        'Place 3. The sequence is [3].',
+        '1 is smaller than 3, so it goes to the back: [3, 1].',
+        '4 is larger than 3, so it goes to the front: [4, 3, 1].',
+        '2 is smaller than 4, so it goes to the back: [4, 3, 1, 2].',
+        '5 is larger than 4, so it goes to the front: [5, 4, 3, 1, 2].',
+      ],
+      output: '[5, 4, 3, 1, 2]',
+    },
+    pitfalls: [
+      'Sorting in descending order is not allowed. The values must be inserted in the order they are given.',
+      'Compare with the current front, not with the previous value in the array.',
+      'Inserting at index 0 of an array list shifts every element, which makes the whole process quadratic.',
+      'The front group must be read from newest to oldest, while the back group keeps its arrival order.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

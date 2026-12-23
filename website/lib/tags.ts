@@ -1006,6 +1006,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   2243: ['string', 'simulation'],
   2256: ['array', 'prefix-sum'],
   2257: ['array', 'matrix', 'simulation'],
+  2262: ['hash-table', 'string', 'dynamic-programming'],
   2264: ['string'],
   2265: ['tree', 'depth-first-search', 'binary-tree'],
   2267: ['array', 'dynamic-programming', 'matrix'],

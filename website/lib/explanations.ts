@@ -13325,6 +13325,36 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  2262: {
+    intuition:
+      'The appeal of a string is its number of distinct characters, and we need the sum over every substring. Listing all substrings is quadratic, so group them by where they end instead. Suppose we already know the total appeal of all substrings that end at the previous index. Appending the current character extends each of them by one letter, and a substring gains one point only if it did not contain that letter before. Those are exactly the substrings that start after the last place the letter appeared. The brand new substring made of the single character also gains one point. Together that is the current index minus the last seen index of the letter. So one running number moves from each ending position to the next in constant time, and adding it up along the way gives the answer.',
+    algorithm: [
+      'Create an array of 26 last seen positions, all set to -1.',
+      'Keep a running value dp, the total appeal of all substrings ending at the current index.',
+      'For each index i with letter c, add i minus lastSeen[c] to dp.',
+      'Add dp to the answer.',
+      'Set lastSeen[c] to i and continue.',
+      'Return the answer after the last character.',
+    ],
+    example: {
+      input: 's = "abbca"',
+      steps: [
+        'Index 0, letter a: dp grows by 0 minus (-1), which is 1. dp = 1, answer = 1.',
+        'Index 1, letter b: it is new, so dp grows by 2. dp = 3, answer = 4.',
+        'Index 2, letter b: last seen at 1, so dp grows by 1. dp = 4, answer = 8.',
+        'Index 3, letter c: it is new, so dp grows by 4. dp = 8, answer = 16.',
+        'Index 4, letter a: last seen at 0, so dp grows by 4. dp = 12, answer = 28.',
+      ],
+      output: '28',
+    },
+    pitfalls: [
+      'Start the last seen positions at -1. Starting at 0 undercounts the first occurrence of every letter.',
+      'dp carries over from one index to the next. Resetting it loses the appeal of the longer substrings.',
+      'Compute the difference before updating lastSeen, otherwise it is always zero.',
+      'The answer can pass the 32 bit range for long strings, so store it in a long.',
+    ],
+  },
+
 }
 
 export default explanations

@@ -239,6 +239,7 @@ const difficultyMap: Record<number, 'Easy' | 'Medium' | 'Hard'> = {
   3947:'Medium',
   3983:'Medium',
   3545:'Easy',
+  2262:'Hard',
 }
 
 export function getDifficulty(number: number): 'Easy' | 'Medium' | 'Hard' | 'Unknown' {
