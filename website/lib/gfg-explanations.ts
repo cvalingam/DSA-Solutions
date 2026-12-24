@@ -12054,6 +12054,37 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'longest-equal-subarray-with-k-increments': {
+    intuition:
+      'A subarray can be made equal only by raising its smaller values, so every element must be brought up to the largest value already inside that subarray. The number of increments needed is that maximum multiplied by the length, minus the sum of the subarray. A sliding window keeps both the sum and the maximum as the right end moves forward. The maximum is tracked with a deque of indices whose values decrease from front to back, so the front index always holds the current maximum. When the cost of the window exceeds k, the left end moves forward and the sum is reduced. If the index leaving the window is the front of the deque, that maximum is discarded. Each index enters and leaves the deque once, so the whole scan is linear. The cost can be far larger than a 32 bit integer, because a value can be one billion and the window can hold one hundred thousand elements, so the sum and the product are kept in 64 bit integers.',
+    algorithm: [
+      'Start with an empty window, a sum of 0, and an empty decreasing deque of indices.',
+      'For each right index, add the value to the sum.',
+      'Remove indices from the back of the deque while their values are at most the new value, then add the right index.',
+      'While the maximum times the window length, minus the sum, is greater than k, subtract the left value, drop the front index if it is the left index, and move left forward.',
+      'Record the window length whenever it is longer than the best length seen.',
+      'Return the best length after the last index.',
+    ],
+    example: {
+      input: 'arr = [2, 4, 8, 5, 9, 6], k = 6',
+      steps: [
+        'The window [2, 4] needs 2 increments, which is within 6, so its length 2 is recorded.',
+        'Adding 8 makes the cost 10. Dropping 2 leaves [4, 8], whose cost is 4.',
+        'Adding 5 makes the cost 7. Dropping 4 leaves [8, 5], whose cost is 3.',
+        'Adding 9 gives [8, 5, 9]. The maximum is 9 and the cost is 5, so length 3 is recorded.',
+        'Adding 6 raises the cost above 6. The window shrinks until it is valid again, and the best length stays 3.',
+      ],
+      output: '3',
+    },
+    pitfalls: [
+      'Elements can only increase, so the target value of a window is its current maximum.',
+      'When two equal maxima are present, keep the later index so the maximum stays available after the earlier one leaves.',
+      'Subtract the left value from the sum before moving the left index forward.',
+      'Store the window sum and the product of the maximum and the length in a 64 bit integer.',
+      'k may be 0. The answer is then the longest run of values that are already equal, and a single element is always valid.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

@@ -2210,19 +2210,28 @@ const explanations: Record<number, RichExplanation> = {
   // --- 319. Bulb Switcher -------------------------------------------------------
   319: {
     intuition:
-      'Bulb i is toggled by all its divisors. A bulb ends ON only if it has an odd number of divisors  -  which happens only for perfect squares. Count of perfect squares <= n = floor(√n).',
+      'Each bulb is toggled once for every round number that divides its position. Divisors usually arrive in distinct pairs, such as 1 with 12 and 2 with 6, so most bulbs are toggled an even number of times and finish off, because every bulb starts off. The exception is a perfect square. One of its divisors pairs with itself, so the total number of toggles is odd and the bulb finishes on. The bulbs that stay on are therefore exactly the positions 1, 4, 9, 16, and so on, up to the largest square that does not exceed n. Counting those positions is the same as finding the largest integer whose square is at most n, which is the integer part of the square root of n. No simulation of the rounds is required, and the closed formula stays fast even when n is as large as one billion.',
     algorithm: [
-      'Return (int)Math.Sqrt(n).',
+      'Compute the square root of n.',
+      'Drop the fractional part, which gives the largest integer k with k squared at most n.',
+      'Return that integer. It is the number of bulbs that remain on.',
     ],
     example: {
       input: 'n = 3',
       steps: [
-        'Perfect squares <= 3: 1. floor(√3)=1.',
-        'Only bulb 1 stays on.',
+        'After the first round the bulbs are on, on, on.',
+        'The second round turns the second bulb off.',
+        'The third round turns the third bulb off, so the bulbs are on, off, off.',
+        'The square root of 3 is about 1.73, and its integer part is 1.',
       ],
       output: '1',
     },
-    pitfalls: ['Use integer square root carefully  -  floating point sqrt(4) might give 1.9999... for some n.'],
+    pitfalls: [
+      'n = 0 leaves no bulb on, and the square root of 0 is 0.',
+      'A bulb is on only when its position is a perfect square. A position with many divisors can still finish off.',
+      'Round the square root down. The square root of 8 is about 2.82, and only the squares 1 and 4 fit.',
+      'Within the given limit, every integer is exact in a double, so converting the square root to an int lands on the correct count.',
+    ],
   },
 
   // --- 326. Power of Three -----------------------------------------------------
