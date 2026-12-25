@@ -3018,6 +3018,37 @@ const explanations: Record<number, RichExplanation> = {
     pitfalls: ['Use the rightmost occurrence of the larger digit to ensure maximum gain.'],
   },
 
+  // --- 672. Bulb Switcher II ---------------------------------------------------
+  672: {
+    intuition:
+      'Each button only matters by whether it is pressed an odd number of times. Pressing the same button twice returns every bulb to the state it had before those two presses, and the order of the presses does not change the final pattern. That leaves 16 parity combinations. The status of the first three bulbs determines every later bulb, because bulb 4 is fixed by bulbs 1, 2, and 3, bulb 5 matches bulb 3, and bulb 6 matches bulb 2. The pattern then repeats. The answer therefore depends only on m and on n capped at 3. With no presses there is one status, every bulb on. One press can produce 2, 3, or 4 statuses. Two presses can produce 2, 4, or 7. Three or more presses reach every status the buttons can produce, which is 2, 4, or 8.',
+    algorithm: [
+      'Cap n at 3, because any longer row repeats the pattern of the first three bulbs.',
+      'If m is 0, return 1.',
+      'If m is 1, return 2, 3, or 4 for a capped n of 1, 2, or 3.',
+      'If m is 2, return 2, 4, or 7 for a capped n of 1, 2, or 3.',
+      'Otherwise return 2 raised to the capped n.',
+    ],
+    example: {
+      input: 'n = 3, m = 1',
+      steps: [
+        'All three bulbs start on.',
+        'Button 1 turns every bulb off.',
+        'Button 2 turns only the second bulb off.',
+        'Button 3 turns the first and third bulbs off.',
+        'Button 4 turns only the first bulb off.',
+        'These four patterns are different, so the answer is 4.',
+      ],
+      output: '4',
+    },
+    pitfalls: [
+      'Once n is at least 3, adding more bulbs does not create a new pattern.',
+      'Zero presses is its own case and always leaves the single starting status.',
+      'Two presses cannot reach every pattern. The count rises again when three or more presses are allowed.',
+      'The presses must be counted exactly, so a reachable pattern still has to match the requested number of presses.',
+    ],
+  },
+
   // --- 678. Valid Parenthesis String -------------------------------------------
   678: {
     intuition:

@@ -451,6 +451,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   665: ['array', 'greedy'],
   669: ['tree', 'binary-search-tree', 'binary-tree'],
   670: ['greedy', 'math'],
+  672: ['math', 'bit-manipulation'],
   673: ['array', 'math', 'binary-search', 'dynamic-programming'],
   674: ['array'],
   676: ['hash-table', 'string', 'design', 'trie'],

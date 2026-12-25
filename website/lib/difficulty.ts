@@ -46,7 +46,7 @@ const difficultyMap: Record<number, 'Easy' | 'Medium' | 'Hard'> = {
   600:'Hard',605:'Easy',606:'Easy',611:'Medium',617:'Easy',621:'Medium',622:'Medium',623:'Medium',628:'Easy',630:'Hard',
   632:'Hard',633:'Medium',637:'Easy',638:'Medium',639:'Hard',643:'Easy',645:'Easy',646:'Medium',647:'Medium',648:'Medium',
   649:'Medium',650:'Medium',651:'Medium',652:'Medium',653:'Easy',654:'Medium',656:'Hard',658:'Medium',659:'Hard',662:'Medium',
-  664:'Hard',665:'Medium',667:'Medium',668:'Hard',669:'Medium',670:'Medium',671:'Easy',673:'Medium',674:'Easy',675:'Hard',
+  664:'Hard',665:'Medium',667:'Medium',668:'Hard',669:'Medium',670:'Medium',671:'Easy',672:'Medium',673:'Medium',674:'Easy',675:'Hard',
   676:'Medium',677:'Medium',678:'Medium',679:'Hard',680:'Easy',684:'Medium',685:'Hard',686:'Medium',687:'Medium',688:'Medium',
   690:'Medium',692:'Medium',693:'Easy',695:'Medium',696:'Easy',698:'Medium',699:'Hard',700:'Easy',701:'Medium',703:'Easy',
   704:'Easy',707:'Medium',709:'Easy',712:'Medium',713:'Medium',714:'Medium',716:'Hard',717:'Easy',718:'Medium',719:'Hard',

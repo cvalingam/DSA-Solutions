@@ -12085,6 +12085,36 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'nth-term-of-product-sequence': {
+    intuition:
+      'The array holds the first k terms, and the requested index is zero based. Every later term is the product of the previous k terms, taken modulo 1000000007. Multiplying those k values again for every new term would repeat the same work. A window of k suffix products avoids that. Every k steps the window is rebuilt from the current terms. Between rebuilds, the front suffix covers the older terms still inside the window, and a running product covers the terms generated since the last rebuild. Their product is the next term. The window then drops its oldest entry and stores the new term in that place. The product is never divided, so the scan stays linear and a zero term would remain correct.',
+    algorithm: [
+      'If n is smaller than k, return arr[n] modulo 1000000007.',
+      'Copy the first k terms into a window, reduced modulo 1000000007.',
+      'For each index from k through n, rebuild the suffix products when the previous rebuild has been used up.',
+      'Set the next term to the front suffix multiplied by the running product of terms generated since that rebuild.',
+      'Replace the oldest window entry with the new term and multiply the running product by that term.',
+      'Return the last generated term.',
+    ],
+    example: {
+      input: 'n = 5, arr = [1, 2]',
+      steps: [
+        'The given terms are the values at index 0 and index 1.',
+        'The term at index 2 is 1 times 2, which is 2.',
+        'The term at index 3 is 2 times 2, which is 4.',
+        'The term at index 4 is 4 times 2, which is 8.',
+        'The term at index 5 is 8 times 4, which is 32.',
+      ],
+      output: '32',
+    },
+    pitfalls: [
+      'The index is zero based, so n = 5 asks for the term at index 5, not the fifth term in one based counting.',
+      'Take the modulus after every multiplication. A product of values near one billion does not fit in a 32 bit integer.',
+      'When n equals the array length, the answer is the product of all the given terms.',
+      'Rebuilding the suffix products every k steps is required. The old suffixes stop matching once every original term has left the window.',
+    ],
+  },
+
 }
 
 export default gfgExplanations
