@@ -1379,6 +1379,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   3312: ['array', 'hash-table', 'math', 'binary-search', 'number-theory', 'counting'],
   3658: ['math', 'number-theory'],
   3841: ['tree', 'binary-lifting', 'binary-indexed-tree', 'bit-manipulation', 'string'],
+  3842: ['array', 'hash-table', 'sorting', 'simulation'],
   3863: ['string', 'greedy'],
   3867: ['array', 'math', 'number-theory', 'sorting', 'two-pointers'],
   3870: ['math'],

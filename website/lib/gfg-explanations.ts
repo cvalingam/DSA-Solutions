@@ -12115,6 +12115,36 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'minimum-deques-to-sort-array': {
+    intuition:
+      'The deques are concatenated at the end, so each deque must hold a block of consecutive values from the sorted order. The useful question is therefore the order in which the values of one block arrive. Inside a deque, a new value goes on the front when it is smaller than everything already there and on the back when it is larger. Read in sorted order, the values on the front arrived from latest to earliest, and the values on the back arrived from earliest to latest. Their original positions first decrease and then increase, like a valley. If the sorted values are walked in order and their positions rise and then fall again, the valley has ended and a new deque must start. Each such peak in the position sequence adds one deque, so the answer is the number of peaks plus one. Packing each value with its index into one long lets a primitive sort order them by value without boxing.',
+    algorithm: [
+      'Return 0 for an empty array.',
+      'For each index, build a long with the value in the high 32 bits and the index in the low 32 bits.',
+      'Sort these keys. Because the values are distinct, they are ordered by value.',
+      'Recover each original index by casting a key to an int.',
+      'Count the positions in the middle of the sequence whose index is larger than both neighboring indices.',
+      'Return that peak count plus one.',
+    ],
+    example: {
+      input: 'arr = [3, 6, 0, 9, 5, 4]',
+      steps: [
+        'In sorted order the values are 0, 3, 4, 5, 6, 9, at original indices 2, 0, 5, 4, 1, 3.',
+        'The index 5 is larger than both of its neighbors 0 and 4, so it is a peak.',
+        'No other index is larger than both of its neighbors.',
+        'One peak means two deques, for example [0, 3, 4] and [5, 6, 9].',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Values must be processed in the given order. Sorting first and placing them into one deque ignores that rule.',
+      'Compare original indices in sorted value order, not the values themselves.',
+      'Only a rise followed by a fall forces a new deque. A sequence that only falls or only rises fits in one deque.',
+      'Shift the value as a long before combining it with the index, or the high bits are lost.',
+      'Sorting boxed indices with a comparator gives the same answer but is noticeably slower than sorting primitive keys.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

@@ -13395,6 +13395,36 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3842: {
+    intuition:
+      'Every bulb starts off, and each appearance of its number flips it once. Two flips cancel each other, so a bulb ends on exactly when its number appears an odd number of times, and the order of the toggles does not matter. That makes the state of a bulb a single bit that flips with each toggle. Bulb numbers run from 1 to 100, so all the states fit in two 64 bit words: bulbs below 64 live in the first word and the rest live in the second. Exclusive or with a shifted one flips the right bit in constant time. After the toggles, the bits that are still set are the bulbs that are on. Reading the lowest set bit and then clearing it visits those bulbs in ascending order and skips every bulb that is off, so no sorting and no scan over all hundred positions is needed.',
+    algorithm: [
+      'Start with two 64 bit words set to zero.',
+      'For each bulb number below 64, flip that bit in the low word. For larger numbers, flip bit number minus 64 in the high word.',
+      'Count the set bits in both words and create the result list with exactly that capacity.',
+      'While the low word is not zero, add the position of its lowest set bit, then clear that bit.',
+      'Do the same for the high word, adding 64 to each position.',
+      'Return the list, which is already in ascending order.',
+    ],
+    example: {
+      input: 'bulbs = [10, 30, 20, 10]',
+      steps: [
+        'Toggling 10 turns bit 10 on.',
+        'Toggling 30 and then 20 turns bits 30 and 20 on.',
+        'Toggling 10 again turns bit 10 back off.',
+        'The set bits are 20 and 30, read from the lowest bit upward.',
+      ],
+      output: '[20, 30]',
+    },
+    pitfalls: [
+      'A bulb that appears twice ends off, so counting appearances is not enough. Only the parity matters.',
+      'One 64 bit word cannot hold bulb 100. Split the range across two words.',
+      'Shift a 64 bit one. Shifting a 32 bit one by 32 or more wraps the shift amount and flips the wrong bulb.',
+      'Process the low word before the high word so the result stays in ascending order.',
+      'When every bulb ends off, return an empty list rather than null.',
+    ],
+  },
+
 }
 
 export default explanations
