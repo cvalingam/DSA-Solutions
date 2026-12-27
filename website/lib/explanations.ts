@@ -13425,6 +13425,33 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3894: {
+    intuition:
+      'The signal depends only on the current timer value, and the problem gives three exact rules. A timer of 0 means Green, a timer of exactly 30 means Orange, and any timer greater than 30 and at most 90 means Red. These rules never overlap, because 0 and 30 sit outside the Red range, which starts strictly above 30. Every remaining value, such as 5, 29, 91, or 1000, matches none of the rules and is Invalid. The answer is therefore a short chain of comparisons with no loop and no extra memory. Checking the two exact values first and the range last mirrors the statement directly, which keeps the boundaries easy to verify. The strings returned are literals, so each call reuses the same stored text instead of building a new string.',
+    algorithm: [
+      'If the timer is 0, return Green.',
+      'If the timer is 30, return Orange.',
+      'If the timer is greater than 30 and at most 90, return Red.',
+      'Otherwise return Invalid.',
+    ],
+    example: {
+      input: 'timer = 60',
+      steps: [
+        '60 is not 0, so the signal is not Green.',
+        '60 is not 30, so the signal is not Orange.',
+        '60 is greater than 30 and at most 90, so the signal is Red.',
+      ],
+      output: '"Red"',
+    },
+    pitfalls: [
+      'The Red range excludes 30. Using 30 <= timer would return Red for the Orange case if the checks were reordered.',
+      'The Red range includes 90, so use less than or equal at the upper bound.',
+      'Values from 1 through 29 are Invalid. They are neither Green nor Orange.',
+      'Every timer above 90, up to the limit of 1000, is Invalid.',
+      'Return the exact capitalized strings Green, Orange, Red, and Invalid.',
+    ],
+  },
+
 }
 
 export default explanations

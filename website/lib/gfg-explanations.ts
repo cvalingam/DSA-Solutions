@@ -12145,6 +12145,36 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'lexicographically-largest-bitonic-sequence': {
+    intuition:
+      'A bitonic sequence rises strictly to a peak and then falls strictly. Values must stay inside [l, r], so the peak should be r, and each side can use at most r minus l distinct values below the peak. That limits the total length to 2 times (r minus l) plus 1, and any longer request is impossible. To make the sequence as large as possible in dictionary order, the first value should be as high as possible. The highest possible first value is r minus 1, placed just before the peak, because the sequence must rise at least once. That works whenever the falling side can hold the remaining n minus 2 values. If it cannot, the falling side takes every value from r minus 1 down to l, and the rising side must start lower to supply the missing length. Once both side lengths are known, the values are written directly into the result: a rising run that ends at r, followed by a falling run that counts down from r minus 1.',
+    algorithm: [
+      'Compute the span r minus l as a 64 bit value.',
+      'If n is greater than 2 times the span plus 1, return [-1].',
+      'If n minus 2 is at most the span, use one value before the peak and n minus 2 values after it.',
+      'Otherwise use the whole span after the peak and the remaining n minus 1 minus span values before it.',
+      'Write the rising run from r minus left up to r, then write r minus 1, r minus 2, and so on for the falling run.',
+      'Return the filled array.',
+    ],
+    example: {
+      input: 'n = 7, l = 2, r = 5',
+      steps: [
+        'The span is 3, so at most 2 times 3 plus 1, which is 7, values fit. The length 7 is possible.',
+        'After the peak there is room for only 3 values, which is fewer than n minus 2 = 5.',
+        'The falling side uses 3 values and the rising side uses 7 minus 1 minus 3, which is 3 values.',
+        'The rising run is 2, 3, 4, 5, and the falling run is 4, 3, 2.',
+      ],
+      output: '[2, 3, 4, 5, 4, 3, 2]',
+    },
+    pitfalls: [
+      'Both sides must change strictly, so a value cannot repeat next to the peak.',
+      'Return [-1] only when n is larger than 2 times (r minus l) plus 1.',
+      'Prefer a short rising side. Starting the sequence lower makes it smaller in dictionary order.',
+      'Compute r minus l in a 64 bit integer. A very wide range overflows a 32 bit subtraction.',
+      'Writing directly into an int array avoids the boxed deque and the copy used by a simpler construction.',
+    ],
+  },
+
 }
 
 export default gfgExplanations
