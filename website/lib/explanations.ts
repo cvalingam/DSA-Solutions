@@ -11968,6 +11968,39 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3964: {
+    intuition:
+      'The road splits into stretches that are already lit and stretches that are still dark, and only the dark ones cost anything. A new bulb covers at most three positions. Any lit stretch sitting between two dark ones is at least three positions wide, because even the weakest existing bulb lights itself and both neighbours. One new bulb can therefore never help two dark stretches at once, and each stretch can be solved on its own. A stretch of length k needs k divided by 3, rounded up. What remains is finding the dark positions. A difference array does that, but it needs a second array of length n. The same answer comes from asking two simpler questions about each position. Does a bulb on its left reach it, and does a bulb on its right reach it? The first question is answered by a left to right scan that remembers the farthest position reached so far. The second is answered by a right to left scan that remembers the smallest position reached so far. The result of the first scan is stored in the input itself, by writing -1 over empty positions that are already lit, so no extra array is needed.',
+    algorithm: [
+      'Set reach to -1 and scan from left to right.',
+      'At a working bulb, raise reach to i plus lights[i] if that is larger. At an empty position with i at most reach, write -1 to mark it as lit.',
+      'Set left to n and the dark counter to 0, then scan from right to left.',
+      'At a working bulb, lower left to i minus lights[i] if that is smaller.',
+      'If the value is still 0 and i is less than left, the position is dark, so increase the counter.',
+      'Otherwise the dark stretch has ended. Add the counter divided by 3, rounded up, to the answer and reset the counter.',
+      'After the scan, add the cost of the stretch that touches the start of the road, then return the answer.',
+    ],
+    example: {
+      input: 'lights = [0,0,0,2,0]',
+      steps: [
+        'Left to right: the bulb at index 3 sets reach to 5, so index 4 is marked. The array becomes [0,0,0,2,-1].',
+        'Right to left: index 4 holds -1, so it is lit.',
+        'Index 3 is a bulb, and left becomes 3 minus 2, which is 1.',
+        'Indices 2 and 1 are not less than left, so both are lit.',
+        'Index 0 is still 0 and is less than left, so it is dark and the counter becomes 1.',
+        'The scan ends with one dark stretch of length 1, which needs 1 bulb.',
+      ],
+      output: '1',
+    },
+    pitfalls: [
+      'One scan is not enough. A strong bulb far to the right can light positions that looked dark when the left to right scan passed them.',
+      'Round up when dividing by 3. In integer arithmetic that is (k + 2) / 3, so a stretch of 4 needs 2 bulbs.',
+      'Add the final stretch after the loop. A dark stretch at the start of the road is never closed by a lit position.',
+      'Do not divide the total number of dark positions by 3. Two separate stretches of length 1 need 2 bulbs, not 1.',
+      'The input array is modified. Work on a copy if the caller still needs the original values.',
+    ],
+  },
+
   3970: {
     intuition:
       'Every edge weight is positive, so the cheapest route from node 0 to node n minus 1 is a Dijkstra search. The plain shortest path can walk through more than k identical labels in a row, while a dearer path stays legal by changing letters. Arriving at the same node with a longer current run leaves less room for another copy of that letter, so one distance per node is not enough. The state is the node together with the length of the run that ends there, and that length is at most k. The starting letter is already a run of 1. The next letter grows the run when it matches and resets the run to 1 when it differs. A run past k is discarded. Distances are kept in 64 bit integers so a long sum does not wrap while the heap is still running. The first time the destination leaves the heap, its distance is the answer.',

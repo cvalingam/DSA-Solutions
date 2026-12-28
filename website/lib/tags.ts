@@ -1395,6 +1395,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   3904: ['array', 'prefix-sum'],
   3942: ['array', 'math'],
   3963: ['array', 'matrix', 'string'],
+  3964: ['array', 'greedy', 'prefix-sum'],
   3970: ['graph', 'string', 'shortest-path', 'heap'],
   3665: ['array', 'dynamic-programming', 'matrix'],
   3693: ['array', 'dynamic-programming'],

@@ -6372,11 +6372,35 @@ const gfgExplanations: Record<string, RichExplanation> = {
   },
 
   'sum-of-subarray-ranges': {
-    intuition: 'Sum of (max - min) for all subarrays. Sum of all subarray maximums minus sum of all subarray minimums.',
+    intuition:
+      'The range of a subarray is its maximum minus its minimum. Checking every subarray is quadratic, so group them by the index where they end. For a fixed end, suppose we know the sum of the maximums and the sum of the minimums over all starting positions. The difference between those two sums is the total range of every subarray ending there, and adding it up across all ends gives the answer. The useful part is that both sums are cheap to update. When a new value arrives, it becomes the minimum for every starting position whose old minimum was at least as large. Those positions form one continuous block just before the new index. A stack of indices with increasing values stores exactly these blocks, so each popped index gives back its share of the sum and the new value takes over its starting positions. A second stack with decreasing values does the same for the maximums. Every index enters and leaves each stack at most once, so the whole job takes one linear pass.',
     algorithm: [
-      'Use monotonic stack for sum of subarray maximums and sum of subarray minimums separately. Subtract.',
+      'Create two index stacks, one for minimums and one for maximums, and set minSum, maxSum and the result to 0.',
+      'For each index i, pop from the minimum stack while the value on top is at least arr[i].',
+      'For each popped index j, let prev be the index now on top, or -1 if the stack is empty. Subtract arr[j] times (j minus prev) from minSum.',
+      'Add arr[i] times (i minus the index now on top, or -1 if empty) to minSum, then push i.',
+      'Repeat the same steps on the maximum stack with maxSum, popping while the value on top is at most arr[i].',
+      'Add maxSum minus minSum to the result.',
+      'Return the result after the last index.',
     ],
-    pitfalls: ['Same as LC 2104. Two monotonic stack passes (one for max contributions, one for min). O(n).'],
+    example: {
+      input: 'arr = [-32, 0, -2, 72]',
+      steps: [
+        'End at index 0: maxSum = -32 and minSum = -32, so this end adds 0.',
+        'End at index 1: the maximums are 0 and 0, the minimums are -32 and 0. This end adds 0 minus (-32), which is 32.',
+        'End at index 2: maxSum = -2 and minSum = -36, so this end adds 34.',
+        'End at index 3: 72 is the maximum for all four starts, so maxSum = 288. minSum = 36, so this end adds 252.',
+        'The total is 0 + 32 + 34 + 252 = 318.',
+      ],
+      output: '318',
+    },
+    pitfalls: [
+      'Read prev after popping j, not before. The block owned by j begins right after the index below it on the stack.',
+      'Use -1 as the previous index when a stack is empty, so the block reaches back to index 0.',
+      'minSum and maxSum carry over from one end to the next. Resetting them loses the starting positions that the new value did not take over.',
+      'Keep both sums and the result in a long, and cast before multiplying. A value near one billion times a block length overflows a 32 bit integer.',
+      'Equal values are safe here. The later index takes over the block of the earlier one, so no starting position is counted twice.',
+    ],
   },
 
   'sum-of-subarrays': {

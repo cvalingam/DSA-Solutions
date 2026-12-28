@@ -1,74 +1,46 @@
-﻿// Approach: Sum of max of all subarrays minus sum of min of all subarrays. Use monotonic stacks for each.
-// Time: O(n) Space: O(n)
-import java.util.*;
-
+﻿// Approach: Group the subarrays by the index where they end. For each index,
+// keep the sum of the maximums and the sum of the minimums of all subarrays
+// ending there. Their difference is the sum of the ranges for that index. Two
+// monotonic stacks keep both sums current. When the new value pops an index,
+// that index was the minimum or maximum for a block of starting positions, so
+// its share is subtracted and the new value takes over the block. Each index is
+// pushed and popped at most once per stack, so a single pass is enough.
+// Time: O(n)  Space: O(n)
 class Solution {
     public int subarrayRanges(int[] arr) {
         int n = arr.length;
-        long res = 0; // Use long to prevent overflow during intermediate summation
 
-        // These arrays store the number of elements to the left/right that are
-        // strictly (or non-strictly) smaller/larger than the current element.
-        int[] leftMin = new int[n];
-        int[] rightMin = new int[n];
-        int[] leftMax = new int[n];
-        int[] rightMax = new int[n];
+        // Index stacks: values increase in minStack and decrease in maxStack.
+        int[] minStack = new int[n];
+        int[] maxStack = new int[n];
+        int minTop = -1, maxTop = -1;
 
-        Stack<Integer> stack = new Stack<>();
+        // Sum of minimums / maximums of all subarrays ending at the current index.
+        long minSum = 0, maxSum = 0;
+        long res = 0;
 
-        // 1. Previous Smaller Element (Left Min)
-        // Find how far to the left we can go before hitting a smaller element.
         for (int i = 0; i < n; i++) {
-            while (!stack.isEmpty() && arr[stack.peek()] >= arr[i])
-                stack.pop();
+            // Each popped element was the minimum for (j - prev) start positions; arr[i] takes them over.
+            while (minTop >= 0 && arr[minStack[minTop]] >= arr[i]) {
+                int j = minStack[minTop--];
+                int prev = minTop >= 0 ? minStack[minTop] : -1;
+                minSum -= (long) arr[j] * (j - prev);
+            }
+            int prevSmaller = minTop >= 0 ? minStack[minTop] : -1;
+            minSum += (long) arr[i] * (i - prevSmaller);
+            minStack[++minTop] = i;
 
-            leftMin[i] = stack.isEmpty() ? i + 1 : i - stack.peek();
-            stack.push(i);
-        }
+            // Same idea for maximums.
+            while (maxTop >= 0 && arr[maxStack[maxTop]] <= arr[i]) {
+                int j = maxStack[maxTop--];
+                int prev = maxTop >= 0 ? maxStack[maxTop] : -1;
+                maxSum -= (long) arr[j] * (j - prev);
+            }
+            int prevGreater = maxTop >= 0 ? maxStack[maxTop] : -1;
+            maxSum += (long) arr[i] * (i - prevGreater);
+            maxStack[++maxTop] = i;
 
-        stack.clear();
-
-        // 2. Next Smaller Element (Right Min)
-        // Find how far to the right we can go before hitting a smaller element.
-        for (int i = n - 1; i >= 0; i--) {
-            while (!stack.isEmpty() && arr[stack.peek()] > arr[i])
-                stack.pop();
-
-            rightMin[i] = stack.isEmpty() ? n - i : stack.peek() - i;
-            stack.push(i);
-        }
-
-        stack.clear();
-
-        // 3. Previous Greater Element (Left Max)
-        // Find how far to the left we can go before hitting a larger element.
-        for (int i = 0; i < n; i++) {
-            while (!stack.isEmpty() && arr[stack.peek()] <= arr[i])
-                stack.pop();
-
-            leftMax[i] = stack.isEmpty() ? i + 1 : i - stack.peek();
-            stack.push(i);
-        }
-
-        stack.clear();
-
-        // 4. Next Greater Element (Right Max)
-        // Find how far to the right we can go before hitting a larger element.
-        for (int i = n - 1; i >= 0; i--) {
-            while (!stack.isEmpty() && arr[stack.peek()] < arr[i])
-                stack.pop();
-
-            rightMax[i] = stack.isEmpty() ? n - i : stack.peek() - i;
-            stack.push(i);
-        }
-
-        // 5. Calculate Total Contribution
-        for (int i = 0; i < n; i++) {
-            long countMax = (long) leftMax[i] * rightMax[i];
-            long countMin = (long) leftMin[i] * rightMin[i];
-
-            // Add contribution of arr[i] as max, subtract contribution as min
-            res += (countMax - countMin) * arr[i];
+            res += maxSum - minSum;
         }
 
         // The problem guarantees the result fits in a 32-bit integer, so we cast back.
