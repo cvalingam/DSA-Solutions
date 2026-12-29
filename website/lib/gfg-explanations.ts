@@ -12199,6 +12199,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'minimum-subsets-with-distinct': {
+    intuition:
+      'No subset may contain the same value twice. If some value shows up f times, each of its copies has to land in a different subset, so at least f subsets are needed. The largest such f over the whole array is both the lower bound and the answer. Once that many subsets exist, any other value can spread its copies across them one by one, because it appears no more often. There is no need to build the subsets at all. Counting how often each value occurs and taking the biggest count is enough. Values can be as large as one billion, so a hash map is the practical way to keep those counts, and the largest count can be tracked during the same pass.',
+    algorithm: [
+      'Create a hash map from value to count, with room reserved for every element, and set the best count to 0.',
+      'For each value in the array, increase its count in the map by one.',
+      'If that count is larger than the best count, make it the new best.',
+      'Return the best count after the last element.',
+    ],
+    example: {
+      input: 'arr = [1, 2, 3, 3]',
+      steps: [
+        'After reading 1, its count is 1 and the best count is 1.',
+        'Reading 2 and the first 3 also gives counts of 1, so the best count stays 1.',
+        'The second 3 raises the count of 3 to 2, and the best count becomes 2.',
+        'Two subsets are enough. One possible split is [1, 2, 3] and [3].',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'The answer is the highest frequency of a single value. Counting how many values are repeated gives the wrong result.',
+      'Different values may share a subset, so the number of distinct values does not decide the answer.',
+      'Avoid an array indexed directly by value. A value of one billion would need an impractically large array.',
+      'An array with a single element, or with all distinct elements, needs one subset.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

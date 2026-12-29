@@ -10207,6 +10207,38 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  3530: {
+    intuition:
+      'Every node earns its score multiplied by the position where it is placed. Larger scores would like to go later, but the edges limit which orders are allowed. Listing every valid order is hopeless, so focus on something smaller. Once a group of nodes has been placed, what can happen next depends only on which nodes are in that group. The order inside the group no longer matters. There are at most 22 nodes, so each group fits in a bitmask. For each group the table stores the best profit that any valid order of those nodes could have earned. From there, try every node that is still waiting and whose prerequisites are all in the group. The position it takes is one more than the size of the group. Adding that node only turns on a new bit, so the resulting mask is always numerically larger and a single sweep from small masks to large ones fills the table in the right order.',
+    algorithm: [
+      'Build need[i] for every node, a mask of the nodes with an edge into i.',
+      'Create a profit table for all 2^n masks, filled with 0.',
+      'Sweep the masks from 0 upward. Skip a non empty mask whose profit is 0, since it cannot be reached.',
+      'Set the next position to the number of set bits in the mask plus one.',
+      'For each node outside the mask whose need bits are all set in it, add the node score times the next position to the current profit.',
+      'Store that total under the larger mask if it beats the value already there.',
+      'Return the profit of the mask with every bit set.',
+    ],
+    example: {
+      input: 'n = 3, edges = [[0,1],[0,2]], score = [1,6,3]',
+      steps: [
+        'Nodes 1 and 2 both need node 0, so only node 0 can start. The mask {0} has profit 1.',
+        'From {0}, placing node 1 gives {0, 1} a profit of 1 + 12 = 13.',
+        'From {0}, placing node 2 gives {0, 2} a profit of 1 + 6 = 7.',
+        'Adding node 2 after {0, 1} reaches 13 + 9 = 22 for the full set.',
+        'Adding node 1 after {0, 2} reaches 7 + 18 = 25, which is better and is kept.',
+      ],
+      output: '25',
+    },
+    pitfalls: [
+      'Record the prerequisite in the right direction. An edge [u, v] adds bit u to need[v].',
+      'Positions start at 1, so the next position is the number of placed nodes plus one.',
+      'Zero works as a marker for unreachable masks only because every score is at least 1. The empty mask is the one place where 0 is a real starting value.',
+      'Direct prerequisites are enough. A node can only enter a mask after its own prerequisites, so longer chains of dependencies are respected automatically.',
+      'This method fits the limit of 22 nodes. Each extra node doubles the number of masks.',
+    ],
+  },
+
   3532: {
     intuition:
       'Nodes i and j are connected when |nums[i] − nums[j]| ≤ maxDiff. Because nums is sorted, any path stays inside a contiguous block of indices: if two indices are in the same component, every index between them is too. So only check consecutive pairs - union i with i−1 when their values are close enough, then answer queries by comparing DSU roots.',

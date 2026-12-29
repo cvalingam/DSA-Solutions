@@ -194,6 +194,7 @@ const difficultyMap: Record<number, 'Easy' | 'Medium' | 'Hard'> = {
   3739:'Medium',
   3754:'Easy',
   3756:'Medium',
+  3530:'Hard',
   3532:'Medium',
   3534:'Hard',
   3336:'Hard',

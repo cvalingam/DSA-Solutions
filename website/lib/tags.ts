@@ -1323,6 +1323,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   3510: ['array', 'linked-list', 'simulation'],
   3512: ['array', 'math'],
   3516: ['array', 'simulation'],
+  3530: ['dynamic-programming', 'bitmask', 'bit-manipulation', 'graph', 'topological-sort', 'array'],
   3531: ['array', 'sorting', 'simulation'],
   3539: ['array', 'math', 'dynamic-programming', 'bit-manipulation', 'combinatorics'],
   3541: ['hash-table', 'string', 'counting'],
