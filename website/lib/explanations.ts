@@ -11706,6 +11706,35 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  2053: {
+    intuition:
+      'A distinct string is one that shows up only once. The order that matters is the order of first appearance in the array, so the answer cannot be found by sorting the strings. Count every string first. Then walk the array from the start and keep only the strings whose count is 1. The kth of those strings is the answer. If the walk ends before k such strings appear, there are not enough distinct strings and the result is empty. The constraints keep every string short, at most five lowercase letters, so each string can be packed into one integer. Counting those integers avoids hashing the string contents on every lookup.',
+    algorithm: [
+      'Create a map from encoded string to count, with room for every entry.',
+      'For each string, encode it as an integer and add one to its count.',
+      'Walk the array again from left to right.',
+      'When a string has count 1, decrease k by one.',
+      'Return that string as soon as k becomes 0.',
+      'If the walk finishes first, return an empty string.',
+    ],
+    example: {
+      input: 'arr = ["d","b","c","b","c","a"], k = 2',
+      steps: [
+        'The counts are d once, b twice, c twice, and a once.',
+        'The first distinct string is d, so k becomes 1.',
+        'The strings b and c are skipped because each appears twice.',
+        'The next distinct string is a, so k becomes 0 and a is returned.',
+      ],
+      output: '"a"',
+    },
+    pitfalls: [
+      'Distinct means the string appears exactly once in the whole array, not that it is different from its neighbor.',
+      'Keep the original order. Sorting the strings would change which distinct string is the kth one.',
+      'If fewer than k distinct strings exist, return an empty string rather than the last distinct string.',
+      'A string that appears twice is never distinct, even if the two copies are far apart.',
+    ],
+  },
+
   2058: {
     intuition:
       'A critical point is a node whose value is a strict local maximum or minimum compared with its neighbors. You need the smallest and largest number of nodes between two critical points, measured by index distance. One left-to-right pass is enough: remember the first critical index, update the minimum gap whenever you see another critical point, and at the end the maximum gap is last minus first.',

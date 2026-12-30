@@ -3510,6 +3510,39 @@ const gfgExplanations: Record<string, RichExplanation> = {
     pitfalls: ['Same DP as matrix chain multiplication but with full parenthesization output. Recursion on split[][].'],
   },
 
+  'bridge-and-torch': {
+    intuition:
+      'Everyone starts on the near side, the bridge holds at most two people, and the torch must travel with every crossing. After the times are in order, the fastest person and the second fastest person are the only ones who need to come back. The slow people should cross in pairs and stay on the far side. There are two sensible ways to move the current two slowest people. In the first, the two fastest cross, the fastest returns, the two slowest cross, and the second fastest returns. In the second, the fastest escorts the slowest person and returns, then escorts the next slowest and returns. Both plans leave the same people on the near side, so the cheaper plan can be chosen on its own. The choice only compares twice the second fastest time with the fastest time plus the next slowest time. When three people remain, they finish with the fastest person making both returns. When two remain, they cross once. The given times are distinct and at most 100000, so they can be ordered by scanning which values are present.',
+    algorithm: [
+      'If only one person is present, return that person time.',
+      'Find the largest time, mark every given time as present, and write the present values back in increasing order.',
+      'Remember the fastest time and the second fastest time.',
+      'While at least four people are still being counted from the slow end, add the slowest time, the fastest time, and the smaller of twice the second time and the fastest time plus the next slowest time.',
+      'Drop those two slowest people and repeat.',
+      'If three people remain, add the fastest, second, and third times.',
+      'If two people remain, add the second time.',
+      'Return the total.',
+    ],
+    example: {
+      input: 'times = [1, 2, 5, 8]',
+      steps: [
+        'The times are already in order. The fastest time is 1 and the second time is 2.',
+        'For 5 and 8, twice the second time is 4, and the fastest time plus 5 is 6. The cheaper extra cost is 4.',
+        'That step adds 8 plus 1 plus 4, which is 13. It covers 1 and 2 crossing, 1 returning, 5 and 8 crossing, and 2 returning.',
+        'Two people remain, so add the second time, 2.',
+        'The total is 13 plus 2, which is 15.',
+      ],
+      output: '15',
+    },
+    pitfalls: [
+      'A pair crosses at the slower person pace, so the cost of a pair is the larger of the two times.',
+      'The torch must return with a person. It cannot be thrown back.',
+      'Always compare both return plans. Using only the fastest person as the escort is not always cheapest.',
+      'With one person, the answer is that person time. With two people, the answer is the slower time.',
+      'The total can grow past a 32 bit integer when many people have large times, so add the costs in a wider integer before returning.',
+    ],
+  },
+
   'bridge-edge-in-a-graph': {
     intuition: 'Check if a specific edge (u,v) is a bridge. Remove it, check if v is still reachable from u.',
     algorithm: [
