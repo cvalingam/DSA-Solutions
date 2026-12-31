@@ -12259,6 +12259,35 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'initial-arrangement-of-cards': {
+    intuition:
+      'The removal process is fixed: for each k from 1 to n, the front card moves to the back k times, and the card then at the front must be k. The initial order is the unique deck that makes every one of those checks succeed. Building that deck forward is awkward, because each move depends on the cards still left. It is easier to decide, for each k, which empty seat card k must occupy. Start with n empty seats and treat the first seat as the front. For card k, skip k seats that are still empty, wrapping around when the end is reached, and place k in the seat that becomes the front after those skips. After the placement, the next front is the empty seat that followed the one just filled. Finding the kth empty seat by scanning the array each time would be too slow for n up to 100000. A Fenwick tree stores how many empty seats lie in each range, so that seat can be found in logarithmic time, and the seat is then marked as filled.',
+    algorithm: [
+      'Create an answer array of length n and a Fenwick tree with every position marked empty.',
+      'Set the number of empty seats to n and the front index among those seats to 0.',
+      'For each card k from 1 to n, move the front forward by k seats, wrapping with the current number of empty seats.',
+      'Ask the tree for the empty seat at that front index, write k into that seat, and mark the seat as filled.',
+      'Decrease the number of empty seats by one. The stored front index already points at the next seat to consider.',
+      'Copy the answer array into a list and return it.',
+    ],
+    example: {
+      input: 'n = 4',
+      steps: [
+        'Card 1 moves the front by 1 among 4 empty seats and lands in the second seat. The deck is now empty, 1, empty, empty.',
+        'Card 2 moves the front by 2 among the 3 remaining seats and lands in the first seat. The deck is now 2, 1, empty, empty.',
+        'Card 3 moves the front by 3 among the 2 remaining seats and lands in the fourth seat. The deck is now 2, 1, empty, 3.',
+        'Card 4 takes the last empty seat. The deck is 2, 1, 4, 3.',
+      ],
+      output: '[2, 1, 4, 3]',
+    },
+    pitfalls: [
+      'The move count wraps around the cards that are still present. Using k without the remainder places the card in the wrong seat.',
+      'After a card is placed, the next front is the following unused seat, not the start of the deck.',
+      'The Fenwick query is one based, so the front index must be increased by one before the search.',
+      'n = 1 returns the single card 1. There is no move that changes that deck.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

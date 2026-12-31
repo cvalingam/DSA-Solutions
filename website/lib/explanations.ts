@@ -5773,11 +5773,28 @@ const explanations: Record<number, RichExplanation> = {
   },
 
   1791: {
-    intuition: 'The center node is connected to all other nodes. Find the node that appears in all edges.',
+    intuition:
+      'A star graph has one center node, and every edge touches that center. Every other node appears in only one edge. The center is therefore the only node shared by any two edges. The first two edges are enough. If the first endpoint of the first edge also appears in the second edge, that endpoint is the center. If it does not, the other endpoint of the first edge must be the center, because the two edges still have to share one node. The rest of the edge list never needs to be read, so the work stays constant even when the graph has many nodes.',
     algorithm: [
-      'Center must appear in both edges[0] and edges[1]. Find common node.',
+      'Read the two endpoints of the first edge and the two endpoints of the second edge.',
+      'If the first endpoint of the first edge equals either endpoint of the second edge, return that endpoint.',
+      'Otherwise return the second endpoint of the first edge.',
     ],
-    pitfalls: ['With n>=3 nodes and n-1 edges in a star, center appears in every edge. Just check first two edges.'],
+    example: {
+      input: 'edges = [[1,2],[2,3],[4,2]]',
+      steps: [
+        'The first edge is 1 and 2. The second edge is 2 and 3.',
+        'Node 1 does not appear in the second edge.',
+        'Node 2 does appear in the second edge, so the center is 2.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'Checking only the first node of every edge fails when some edges list the center second.',
+      'One edge is not enough. Both of its endpoints could be the center until a second edge is compared.',
+      'The graph is guaranteed to be a star, so the shared node of the first two edges is the answer.',
+      'Counting every edge also works, but it reads the whole input and is slower than comparing two edges.',
+    ],
   },
 
   1792: {
