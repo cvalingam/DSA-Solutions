@@ -2031,23 +2031,29 @@ const explanations: Record<number, RichExplanation> = {
   // --- 278. First Bad Version ---------------------------------------------------
   278: {
     intuition:
-      'Classic binary search for the leftmost true condition. If isBadVersion(mid) is true, the first bad version is at mid or earlier (hi = mid). If false, it\'s after mid (lo = mid+1).',
+      'Once a version is bad, every later version is bad, so the versions look like a run of good versions followed by a run of bad ones. The task is to find the first bad version while calling the API as few times as possible. Checking versions one by one can take up to n calls, and n may be as large as 2^31 minus 1. The good and bad runs meet at a single boundary, so each API call can discard about half of the remaining versions. Keep a range that always contains the first bad version. If the middle version is still good, the boundary lies after it. If the middle version is bad, it might itself be the first bad one, so it stays inside the range. The range shrinks until only one version remains, and that version is the answer. Each call returns one bit, so about log2(n) calls are needed in the worst case, and this search uses that many.',
     algorithm: [
-      'lo = 1, hi = n.',
-      'While lo < hi: mid = lo + (hi-lo)/2.',
-      'If isBadVersion(mid): hi = mid. Else: lo = mid+1.',
-      'Return lo.',
+      'Set the left end to 1 and the right end to n.',
+      'While the two ends differ, compute the middle as left plus half of right minus left.',
+      'If the middle version is bad, move the right end to the middle.',
+      'Otherwise move the left end to one past the middle.',
+      'Return the left end when both ends meet.',
     ],
     example: {
       input: 'n = 5, bad = 4',
       steps: [
-        'lo=1,hi=5. mid=3: not bad -> lo=4.',
-        'lo=4,hi=5. mid=4: bad -> hi=4.',
-        'lo=hi=4. Return 4.',
+        'The range is 1 through 5. The middle version 3 is good, so the first bad version is after 3 and the range becomes 4 through 5.',
+        'The middle of 4 and 5 is 4. Version 4 is bad, so the right end moves to 4.',
+        'Both ends are 4, which is the first bad version.',
       ],
       output: '4',
     },
-    pitfalls: ['Use hi=mid (not mid-1) to not skip the first bad version itself.'],
+    pitfalls: [
+      'When the middle version is bad, keep it in the range. Moving the right end to middle minus 1 can skip the answer.',
+      'Compute the middle as left plus half of right minus left. Adding left and right can overflow a 32 bit integer.',
+      'The search starts at version 1, because versions are numbered from 1.',
+      'When n is 1, the loop never runs and the answer is 1, since a bad version is guaranteed.',
+    ],
   },
 
   // --- 299. Bulls and Cows -----------------------------------------------------

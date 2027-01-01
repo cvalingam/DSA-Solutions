@@ -7,6 +7,8 @@
 // If false, the first bad version is strictly after mid: set lo = mid + 1.
 // When lo == hi, we have found the first bad version.
 // Using hi = mid (not mid - 1) ensures we never skip the answer.
+// Each call returns one bit and there are n possible answers, so the worst case
+// needs about log2(n) calls. This search meets that bound, so it is already optimal.
 // Time: O(log n) Space: O(1)
 
 public class Solution : VersionControl

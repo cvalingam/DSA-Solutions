@@ -12288,6 +12288,33 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'split-into-sorted-subsequences': {
+    intuition:
+      'Every element must belong to exactly one subsequence, and each subsequence must be strictly decreasing. Equal values can never sit in the same subsequence, and neither can a value that is followed later by a larger or equal value. A longest non decreasing subsequence is therefore a lower bound: none of its elements can share a strictly decreasing subsequence, so at least that many subsequences are required. That lower bound is also achievable. Process the array from left to right and keep the last value of each subsequence. A new value can extend the subsequence whose last value is the smallest one still strictly greater than it, because that choice leaves the larger ends free for later values. The number of subsequences at the end equals the length of the longest non decreasing subsequence. The tails used to measure that length stay sorted, so the right tail can be found with binary search, and a value that is at least the last tail can be appended without searching.',
+    algorithm: [
+      'Create an empty array of tails.',
+      'For each value, if the tails are empty or the value is at least the last tail, append it.',
+      'Otherwise binary search for the first tail that is strictly greater than the value and replace that tail.',
+      'After every value has been processed, return the number of tails.',
+    ],
+    example: {
+      input: 'arr = [3, 5, 1, 2]',
+      steps: [
+        'Place 3, then 5. The tails are 3 and 5, because 5 cannot follow 3 in a decreasing subsequence.',
+        '1 is smaller than both tails. It replaces 3, the smallest tail still greater than 1.',
+        '2 replaces 5. The tails are 1 and 2.',
+        'Two tails means two subsequences, such as [3, 1] and [5, 2].',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'The subsequences must be strictly decreasing, so equal values need separate subsequences. [3, 3, 3] needs three.',
+      'Replace the smallest tail that is strictly greater than the new value, not just any larger tail.',
+      'A subsequence keeps the original order. Values cannot be rearranged before they are split.',
+      'Appending when the value is at least the last tail is an optimization. The binary search remains necessary when that check fails.',
+    ],
+  },
+
 }
 
 export default gfgExplanations
