@@ -877,6 +877,7 @@ export const PROBLEM_TAGS: Record<number, Tag[]> = {
   1790: ['hash-table', 'string', 'counting'],
   1791: ['graph'],
   1792: ['greedy', 'heap', 'probability-and-statistics'],
+  1796: ['hash-table', 'string'],
   1799: ['array', 'math', 'dynamic-programming', 'bit-manipulation', 'backtracking'],
   1800: ['array'],
   1802: ['binary-search', 'greedy'],

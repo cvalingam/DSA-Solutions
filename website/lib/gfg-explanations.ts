@@ -12315,6 +12315,37 @@ const gfgExplanations: Record<string, RichExplanation> = {
     ],
   },
 
+  'subarrays-with-max-in-range': {
+    intuition:
+      'A subarray counts only when its largest value is at least l and at most r. Scanning from left to right, every subarray that ends at the current index can be counted as soon as that index is read. Keep the start of the current window just after the last value that was greater than r. Every subarray ending at the current index and starting inside that window has maximum at most r. Among those starts, only the ones that reach back to a value of at least l have maximum inside the range. When the current value itself lies in [l, r], every start in the window becomes valid. When the current value is below l, the number of valid starts does not change, because the new value cannot become the maximum and cannot break a maximum that was already large enough. A value above r clears the window. Adding the valid count at every index gives the total in one pass.',
+    algorithm: [
+      'Set the answer, the valid count, and the window start to 0.',
+      'For each index, read the value.',
+      'If the value is greater than r, clear the valid count and move the window start to the next index.',
+      'Otherwise, if the value is at least l, set the valid count to the length of the current window.',
+      'Add the valid count to the answer.',
+      'Return the answer after the last index.',
+    ],
+    example: {
+      input: 'arr = [1, 2, 3, 4, 5], l = 2, r = 5',
+      steps: [
+        'At value 1, the valid count stays 0 because no value in range has appeared.',
+        'At value 2, the window has length 2, so 2 subarrays ending there are valid. The total is 2.',
+        'At value 3, the valid count becomes 3 and the total becomes 5.',
+        'At value 4, the valid count becomes 4 and the total becomes 9.',
+        'At value 5, the valid count becomes 5 and the total becomes 14.',
+      ],
+      output: '14',
+    },
+    pitfalls: [
+      'A value below l does not reset the window. It can still belong to a subarray whose maximum is already in range.',
+      'A value above r must reset both the valid count and the window start.',
+      'Count every ending index. Adding the window length only when the current value is in range misses extensions by smaller values.',
+      'The range is inclusive, so a maximum equal to l or equal to r is valid.',
+      'With n up to 50000, the answer fits in a 32 bit integer.',
+    ],
+  },
+
 }
 
 export default gfgExplanations

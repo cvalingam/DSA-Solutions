@@ -13569,6 +13569,35 @@ const explanations: Record<number, RichExplanation> = {
     ],
   },
 
+  1796: {
+    intuition:
+      'The answer depends only on which digits appear, not on how often each one appears and not on the letters around them. A single scan can remember the largest digit seen so far and the largest digit that is still smaller than it. Both values start at -1, which is below every digit and is also the value to return when no second digit exists. When a new digit is larger than the current largest, the old largest becomes the second largest. When a new digit lies strictly between the two stored values, only the second largest changes. A repeated digit matches one of those cases without changing the stored pair, so duplicates are ignored automatically. The digit 0 is handled like any other digit, because the comparisons are numeric. After the scan, the second value is the answer.',
+    algorithm: [
+      'Set the largest and second largest digits to -1.',
+      'Read each character. Skip it when it is a letter.',
+      'Convert a digit character by subtracting the character 0.',
+      'If the digit is larger than the largest, move the largest into second place and store the digit as the new largest.',
+      'Otherwise, if the digit is smaller than the largest and larger than the second largest, store it as the second largest.',
+      'Return the second largest value after the scan.',
+    ],
+    example: {
+      input: 's = "dfa12321afd"',
+      steps: [
+        'The letters are skipped. Digit 1 becomes the largest, and the second largest stays -1.',
+        'Digit 2 becomes the largest, and 1 becomes the second largest.',
+        'Digit 3 becomes the largest, and 2 becomes the second largest.',
+        'The later 2 and 1 are not larger than the second largest, so the answer stays 2.',
+      ],
+      output: '2',
+    },
+    pitfalls: [
+      'The second largest digit must be strictly smaller than the largest. A repeated maximum does not count.',
+      'Return -1 when the string has no digits or only one distinct digit.',
+      'The digit 0 is valid. In "ck077" the distinct digits are 0 and 7, so the answer is 0.',
+      'Letters are ignored even when they sit between digits.',
+    ],
+  },
+
 }
 
 export default explanations
